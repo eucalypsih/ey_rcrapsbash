@@ -319,7 +319,57 @@ awk 'NR>=1332 { if ($0 ~ /push_back/) { gsub(/push_back/, "\033[1;31m&\033[0m");
 ```
 
 
+Untuk mencari kata `multicursorall` di seluruh file dalam satu folder, metode tercepat bergantung pada sistem operasi atau alat yang Anda gunakan.
 
+Berikut adalah cara melakukannya melalui **Command Line / Terminal** (paling cepat dan akurat) maupun **Text Editor**:
+
+## 1. Menggunakan Terminal / Command Prompt
+
+* **Windows (Command Prompt / CMD):**
+  Buka CMD di folder tujuan, lalu jalankan perintah:
+
+  ```cmd
+  findstr /s /i /n "multicursorall" *.*
+  
+  ```
+
+  *(Keterangan: `/s` mencari di subfolder, `/i` mengabaikan huruf besar/kecil, `/n` menampilkan nomor baris).*
+
+* **Windows (PowerShell):**
+
+  ```powershell
+  Select-String -Path ".\*" -Pattern "multicursorall" -Recurse
+  
+  ```
+
+* **Linux / macOS (Terminal):**
+  Gunakan `grep`:
+
+  ```bash
+  grep -rnw '/path/ke/folder' -e 'multicursorall'
+  
+  ```
+
+  *(Keterangan: `-r` rekursif ke subfolder, `-n` menampilkan nomor baris, `-w` mencari kata yang sama persis. Tambahkan `-i` jika ingin mengabaikan huruf besar/kecil).*
+
+---
+
+## 2. Menggunakan Text Editor (VS Code, Sublime Text, Notepad++)
+
+Jika Anda lebih suka tampilan visual dan ingin langsung membuka filenya:
+
+* **VS Code / Sublime Text:**
+  1. Buka folder proyek Anda di editor.
+  2. Tekan `Ctrl + Shift + F` (Windows/Linux) atau `Cmd + Shift + F` (macOS).
+  3. Ketik `multicursorall` pada kolom pencarian, lalu tekan **Enter**.
+
+* **Notepad++ (Windows):**
+  1. Tekan `Ctrl + Shift + F` untuk membuka tab *Find in Files*.
+  2. Isi kolom *Find what* dengan `multicursorall`.
+  3. Pilih folder tujuan di kolom *Directory*.
+  4. Klik **Find All**.
+
+Apakah Anda ingin memfilter pencarian ini pada ekstensi file tertentu (misalnya hanya file `.js`, `.py`, atau `.txt`), atau mencari menggunakan bahasa pemrograman tertentu? Beri tahu saya agar saya bisa memberikan perintah atau skrip yang lebih spesifik.
 
 
 
