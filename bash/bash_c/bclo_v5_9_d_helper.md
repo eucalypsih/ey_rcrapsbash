@@ -1,6 +1,11 @@
 # 
 
 qc: 
+mengecek bagian `[dD]` (Hapus File/Folder) untuk memastikan saat file baru (*untracked*) atau file lokal dihapus, entri barisnya di `.git/info/sparse-checkout` juga ikut dibersihkan secara otomatis
+
+---
+
+aa: 
 Pada blok `[dD])` (*Hapus File atau Sub-Direktori*) di kode Anda saat ini, pembersihan entri baris di `.git/info/sparse-checkout` dan `$virtual_manifest_file` masih memiliki **3 celah** yang membuat jejak file/folder baru (*untracked* atau file spesifik yang didaftarkan lewat `_register_sparse_path`) tertinggal:
 
 1. **Pada Opsi 1) Susutkan ke 0-Byte saja:**
