@@ -1,5 +1,33 @@
 # 
 
+```bash
+set indentchar " "
+
+```
+
+```bash
+set tabstospaces true
+
+```
+
+```bash
+set showchars "itab=▏,ispace=▏"
+
+```
+
+```bash
+set tabsize 2
+
+```
+
+```bash
+retab
+
+```
+
+
+
+
 qs: 
 penjelasan untuk micro -plugin install fzf
 
