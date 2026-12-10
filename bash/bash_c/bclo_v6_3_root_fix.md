@@ -85,6 +85,13 @@ Ganti pembentukan `regex_pola` pada keduanya (`[eE])` dan `[aA])`) agar mencocok
 * **Mendukung Folder (`bash/`):** Bagian `/` cocok dengan seluruh sub-file di dalam folder aktif seperti `bash/script.sh`.
 * **Aman dari Karakter Titik (`.`):** `sed 's/[.[\*^$()+?{|]/\\&/g'` meng-*escape* tanda titik pada `README.md` agar tidak terbaca sebagai *wildcard* regex sembarang karakter.
 
+Jadi alurnya dipisahkan secara tegas:
+1. **Menekan angka ( `[1] README.md` ) di menu utama:** Hanya mendaftarkan ke `virtual_sparse_manifest` (status menjadi `[ sudah aktif ]` secara virtual 0-byte, belum mengunduh fisik ke disk).
+
+2. **Masuk ke opsi `[a]` ( `[aA])` ):** Baru mengunduh fisiknya ke disk agar menjadi `[ lokal ready ]` dan bisa diedit lewat `[e]` .
+
+Dengan begitu, kode di bagian `[0-9]*)` (blok `else` saat mengaktifkan) **tidak perlu diubah sama sekali** (tetap mencatat ke `$virtual_manifest_file` saja). Yang Anda butuhkan hanyalah perbaikan pola regex di `[aA])` dan `[eE])` agar file *root* seperti `README.md` terdeteksi saat sudah diaktifkan lewat angka.
+
 ---
 
 ## Catatan Tambahan pada `[dD])` Opsi `2`
@@ -93,6 +100,15 @@ Pada skrip yang Anda kirim, di bagian `[dD])` -> Opsi `2` (**Hapus Permanen**), 
 
 Apakah Anda juga ingin saya memperbarui perilaku saat menekan angka pada **file root** (`blob`, misal `[1] README.md`) di menu utama agar langsung mengunduhnya ke lokal (atau menonaktifkannya ke 0-byte) seperti folder?
 
+### Alur yang Terjadi Sekarang (Sesuai Keinginan Anda)
+
+1. **Tekan `[1]` ( `README.md` ) di menu utama:** Terdaftar di manifest virtual -> muncul `[ sudah aktif ]` (tetap 0-byte, belum diunduh).
+
+2. **Tekan `[a]` :** `README.md` muncul di daftar `[aA])` -> pilih nomornya untuk diunduh fisik menjadi `[ lokal ready ]` .
+
+3. **Tekan `[e]` :** `README.md` muncul di daftar `[eE])` -> langsung terbuka di `micro` .
+
+Apakah di menu utama saat mencetak baris `blob` (seperti `[1] README.md` ), Anda ingin menambahkan indikator visual `[ lokal ready ]` jika berkas fisiknya sudah diunduh lewat `[a]` agar mudah dibedakan dari yang masih 0-byte?
 
 
 
