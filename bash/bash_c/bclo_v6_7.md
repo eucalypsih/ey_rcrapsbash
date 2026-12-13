@@ -232,6 +232,144 @@ Repositori: ey_rcrapsbash | Branch: main
 qa: 
 Apakah Anda juga ingin menambahkan penanda `/nama_file [root]` yang sama pada daftar menu `[e]` (**Edit File Lokal Ready**) agar keempat sub-menu (`[a]`, `[e]`, `[d]`, dan menu utama) benar-benar seragam?
 
+---
+
+qc: 
+ingin menambahkan penanda `/nama_file [root]` yang sama pada daftar menu `[c]` agar keempat sub-menu (`[a]`, `[e]`, `[d]`, dan menu utama) benar-benar seragam
+
+---
+
+aa: 
+Untuk menyeragamkan tampilan file di direktori *root* dengan penanda `/nama_file [root]` pada menu `[cC]` (**Commit File Lokal Satuan**), Anda perlu memperbarui **dua blok loop cetak daftar di dalam blok `[cC])`** (daftar utama dan daftar sorotan saat nomor file dipilih).
+
+### 1. Perbarui Loop Daftar Utama di `[cC])`
+
+Ganti bagian `for i in "${!local_change_items[@]}"; do ... done` yang pertama (sekitar baris 1525–1550) dengan kode berikut:
+
+```bash
+          for i in "${!local_change_items[@]}"; do
+            bg_row="$BG_ZEBRA_1"
+            (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+            
+            st_xy="${local_change_items[$i]%%|*}"
+            f_path="${local_change_items[$i]#*|}"
+            stat_lbl="${c_stat_map[$f_path]:-+0 -0}"
+            
+            if [[ "$f_path" != */* ]]; then
+              display_f="/${f_path} ${FG_YELLOW}[root]"
+            else
+              display_f="/${f_path}"
+            fi
+            
+            if [[ "$st_xy" == "??" ]]; then
+              st_tag="${FG_GREEN}[Baru/A]"
+            elif [[ "$st_xy" =~ D ]]; then
+              st_tag="${RED}[Hapus/D]"
+            else
+              st_tag="${FG_YELLOW}[Ubah/M]"
+            fi
+            
+            if [ -n "${c_done_log[$f_path]}" ]; then
+              printf "%b%b ✓ [%d] %b %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+                "$bg_row" "$FG_GREEN" $((i+1)) "$display_f" "$st_tag" "$FG_CYAN" "$stat_lbl" "$FG_GREEN" "${c_done_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+            else
+              printf "%b%b   [%d] %b %b %b(%s)%b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((i+1)) "$display_f" "$st_tag" "$FG_CYAN" "$stat_lbl" "${FG_REDUP}${bg_row}" "${NC}"
+            fi
+          done
+
+```
+
+### 2. Perbarui Loop Daftar Sorotan (`▶ ... ◀`) di `[cC])`
+
+Ganti bagian `for i in "${!local_change_items[@]}"; do ... done` yang kedua (saat nomor file sudah dipilih, sekitar baris 1672–1706) dengan kode berikut:
+
+```bash
+            for i in "${!local_change_items[@]}"; do
+              st_xy="${local_change_items[$i]%%|*}"
+              f_path="${local_change_items[$i]#*|}"
+              stat_lbl="${c_stat_map[$f_path]:-+0 -0}"
+              
+              if [[ "$f_path" != */* ]]; then
+                display_f="/${f_path} ${FG_YELLOW}[root]"
+              else
+                display_f="/${f_path}"
+              fi
+              
+              if [[ "$st_xy" == "??" ]]; then
+                st_tag="${FG_GREEN}[Baru/A]"
+              elif [[ "$st_xy" =~ D ]]; then
+                st_tag="${RED}[Hapus/D]"
+              else
+                st_tag="${FG_YELLOW}[Ubah/M]"
+              fi
+              
+              if [ "$i" -eq "$sel_idx" ]; then
+                printf "%b%b ▶ [%d] %b %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
+                  "$BG_ZEBRA_2" "$FG_GREEN" $((i+1)) "$display_f" "$st_tag" "$FG_CYAN" "$stat_lbl" "$FG_YELLOW" "$auto_msg" "${FG_GREEN}${BG_ZEBRA_2}" "${NC}"
+              elif [ -n "${c_done_log[$f_path]}" ]; then
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b ✓ [%d] %b %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+                  "$bg_row" "$FG_GREEN" $((i+1)) "$display_f" "$st_tag" "$FG_CYAN" "$stat_lbl" "$FG_GREEN" "${c_done_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+              else
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b   [%d] %b %b %b(%s)%b\033[K%b\n" \
+                  "$bg_row" "$FG_REDUP" $((i+1)) "$display_f" "$st_tag" "$FG_CYAN" "$stat_lbl" "${FG_REDUP}${bg_row}" "${NC}"
+              fi
+            done
+
+```
+
+- sebelum diubah
+```bash
+            for i in "${!local_change_items[@]}"; do
+              st_xy="${local_change_items[$i]%%|*}"
+              f_path="${local_change_items[$i]#*|}"
+              stat_lbl="${c_stat_map[$f_path]:-+0 -0}"
+              
+              if [[ "$st_xy" == "??" ]]; then
+                st_tag="${FG_GREEN}[Baru/A]"
+              elif [[ "$st_xy" =~ D ]]; then
+                st_tag="${RED}[Hapus/D]"
+              else
+                st_tag="${FG_YELLOW}[Ubah/M]"
+              fi
+              
+              if [ "$i" -eq "$sel_idx" ]; then
+                printf "%b%b ▶ [%d] %s %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
+                  "$BG_ZEBRA_2" "$FG_GREEN" $((i+1)) "$f_path" "$st_tag" "$FG_CYAN" "$stat_lbl" "$FG_YELLOW" "$auto_msg" "${FG_GREEN}${BG_ZEBRA_2}" "${NC}"
+              elif [ -n "${c_done_log[$f_path]}" ]; then
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b ✓ [%d] %s %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+                  "$bg_row" "$FG_GREEN" $((i+1)) "$f_path" "$st_tag" "$FG_CYAN" "$stat_lbl" "$FG_GREEN" "${c_done_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+              else
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b   [%d] %s %b %b(%s)%b\033[K%b\n" \
+                  "$bg_row" "$FG_REDUP" $((i+1)) "$f_path" "$st_tag" "$FG_CYAN" "$stat_lbl" "${FG_REDUP}${bg_row}" "${NC}"
+              fi
+            done
+
+```
+
+### Hasil Tampilan di Terminal
+
+* **Tampilan Normal:** `[1] /README.md [root] [Ubah/M] (+1 -1)`
+* **Saat Dipilih:** `▶ [1] /README.md [root] [Ubah/M] (+1 -1) ◀ [ TARGET: u2 ]`
+* **Setelah Selesai:** `✓ [1] /README.md [root] [Ubah/M] (+1 -1) [ SELESAI: u2 (a1b2c3d) ]`
+
+Variabel asli `$f_path` dan `$sel_file` tetap menyimpan nama bersih (`README.md`) sehingga perintah `hash-object`, `update-index`, maupun `git show` tetap berjalan aman tanpa error.
+
+Apakah Anda juga ingin menambahkan penanda `/nama_file [root]` yang sama pada sub-menu `[i]` (**Injeksi File 0-Byte dari Branch Lain**) atau daftar rincian file di `[p]` (**Push Bertahap**)?
+
+
+
+
+
+
 
 
 - `main.sh`
