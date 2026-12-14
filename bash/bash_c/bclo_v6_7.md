@@ -403,6 +403,58 @@ Ganti bagian `for i in "${!inject_files[@]}"; do ... done` di dalam blok `[iI])`
 
 ```
 
+*(Catatan: Jika di dalam blok `[iI])` terdapat lebih dari satu loop cetak daftar—misalnya untuk daftar utama dan daftar konfirmasi/sorotan—terapkan logika `display_f` di atas pada seluruh loop cetak daftar di blok tersebut).*
+
+### Hasil Tampilan di Terminal
+
+* **File di Root:** `[1] /config.json [root] [0-Byte]`
+* **File di Subfolder:** `[2] /src/index.js [0-Byte]`
+* **Setelah Selesai:** `✓ [1] /config.json [root] [ INJEKSI SELESAI: ... ]`
+
+Variabel asli `\$f_path` tetap menyimpan nama path bersih tanpa garis miring depan maupun label `[root]`, sehingga proses pembuatan file kosong (`touch` / `git update-index` / `git checkout`) tetap berjalan akurat.
+
+Apakah di sub-menu `[i]` Anda memiliki loop tampilan kedua (misalnya tampilan saat file sedang dipilih/disorot sebelum eksekusi) yang juga perlu disesuaikan, atau ingin melanjutkan ke daftar rincian file di sub-menu `[p]` (**Push Bertahap**)?
+
+---
+
+aa: 
+Berikut penyesuaian untuk loop tampilan pertama di sub-menu `[iI]` dengan struktur variabel asli (`diff_files`, `injected_log`, `file_numstat`).
+
+Ganti bagian `for i in "${!diff_files[@]}"; do ... done` tersebut dengan kode berikut:
+
+```bash
+          for i in "${!diff_files[@]}"; do
+            bg_row="$BG_ZEBRA_1"
+            (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+            
+            st_code=$(echo "${diff_files[$i]}" | awk '{print $1}')
+            f_path=$(echo "${diff_files[$i]}" | cut -f2-)
+            stat_label="${file_numstat[$f_path]:-+0 -0}"
+            
+            if [[ "$f_path" != */* ]]; then
+              display_f="/${f_path} ${FG_YELLOW}[root]"
+            else
+              display_f="/${f_path}"
+            fi
+            
+            if [ "$st_code" == "A" ]; then
+              status_tag="${FG_GREEN}[Baru/A]"
+            else
+              status_tag="${FG_YELLOW}[Ubah/M]"
+            fi
+            
+            if [ -n "${injected_log[$f_path]}" ]; then
+              # Tandai item yang sudah selesai diinjeksi beserta pesan commit-nya
+              printf "%b%b ✓ [%d] %b %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+                "$bg_row" "$FG_GREEN" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_GREEN" "${injected_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+            else
+              printf "%b%b   [%d] %b %b %b(%s)%b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "${FG_REDUP}${bg_row}" "${NC}"
+            fi
+          done
+
+```
+
 - sebelum diubah
 ```bash
           for i in "${!diff_files[@]}"; do
@@ -432,8 +484,58 @@ Ganti bagian `for i in "${!inject_files[@]}"; do ... done` di dalam blok `[iI])`
 ```
 
 
+### Perubahan Utama:
 
-- sebelum diubah diff_files2
+1. Menambahkan pengecekan `[[ "\(f_path" != */* ]]` untuk membentuk `\)display_f`.
+2. Mengganti specifier `%s` (yang mencetak `\(f_path`) menjadi `\%b` dengan argumen `"\)display_f"` agar kode warna `\({FG_YELLOW}` pada `[root]` ter-render dengan benar. 3. Variabel `\)f_path` tetap bersih sebagai kunci array `\({file_numstat[\)f_path]}` dan `\({injected_log[\)f_path]}`.
+
+Silakan kirimkan potongan kode loop tampilan kedua di sub-menu `[iI]` (saat item file sedang disorot/dipilih) agar bisa langsung saya sesuaikan dengan variabel yang sama.
+
+---
+
+aa: 
+Berikut penyesuaian untuk loop tampilan kedua di sub-menu `[iI]` dengan struktur variabel asli (`selected_idx`, `auto_msg`, `injected_log`).
+
+Ganti bagian `for i in "${!diff_files[@]}"; do ... done` tersebut dengan kode berikut:
+
+```bash
+            for i in "${!diff_files[@]}"; do
+              st_code=$(echo "${diff_files[$i]}" | awk '{print $1}')
+              f_path=$(echo "${diff_files[$i]}" | cut -f2-)
+              stat_label="${file_numstat[$f_path]:-+0 -0}"
+              
+              if [[ "$f_path" != */* ]]; then
+                display_f="/${f_path} ${FG_YELLOW}[root]"
+              else
+                display_f="/${f_path}"
+              fi
+              
+              if [ "$st_code" == "A" ]; then
+                status_tag="${FG_GREEN}[Baru/A]"
+              else
+                status_tag="${FG_YELLOW}[Ubah/M]"
+              fi
+              
+              if [ "$i" -eq "$selected_idx" ]; then
+                # Baris yang sedang dipilih diberi tanda panah ▶ & label [ TERPILIH ]
+                printf "%b%b ▶ [%d] %b %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
+                "$BG_ZEBRA_2" "$FG_GREEN" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_YELLOW" "$auto_msg" "${FG_GREEN}${BG_ZEBRA_2}" "${NC}"
+              elif [ -n "${injected_log[$f_path]}" ]; then
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b ✓ [%d] %b %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+                "$bg_row" "$FG_GREEN" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_GREEN" "${injected_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+              else
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b   [%d] %b %b %b(%s)%b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "${FG_REDUP}${bg_row}" "${NC}"
+              fi
+            done
+
+```
+
+- sebelum diubah
 ```bash
             for i in "${!diff_files[@]}"; do
               st_code=$(echo "${diff_files[$i]}" | awk '{print $1}')
@@ -465,19 +567,11 @@ Ganti bagian `for i in "${!inject_files[@]}"; do ... done` di dalam blok `[iI])`
 
 ```
 
-*(Catatan: Jika di dalam blok `[iI])` terdapat lebih dari satu loop cetak daftar—misalnya untuk daftar utama dan daftar konfirmasi/sorotan—terapkan logika `display_f` di atas pada seluruh loop cetak daftar di blok tersebut).*
+### Perubahan Utama:
 
-### Hasil Tampilan di Terminal
+* Memformat `\$display_f` dengan awalan `/` dan penanda `\({FG_YELLOW}[root]` bila file tidak memiliki subfolder (`!= */*`). * Mengubah format `printf` pada ketiga kondisi (`selected_idx`, `injected_log`, dan standar) dari `\%s` menjadi `\%b` untuk argumen `"\)display_f"` agar warna kuning `[root]` tampil rapi tanpa mengganggu urutan argumen di belakangnya.
 
-* **File di Root:** `[1] /config.json [root] [0-Byte]`
-* **File di Subfolder:** `[2] /src/index.js [0-Byte]`
-* **Setelah Selesai:** `✓ [1] /config.json [root] [ INJEKSI SELESAI: ... ]`
-
-Variabel asli `\$f_path` tetap menyimpan nama path bersih tanpa garis miring depan maupun label `[root]`, sehingga proses pembuatan file kosong (`touch` / `git update-index` / `git checkout`) tetap berjalan akurat.
-
-Apakah di sub-menu `[i]` Anda memiliki loop tampilan kedua (misalnya tampilan saat file sedang dipilih/disorot sebelum eksekusi) yang juga perlu disesuaikan, atau ingin melanjutkan ke daftar rincian file di sub-menu `[p]` (**Push Bertahap**)?
-
----
+Apakah masih ada bagian menu lain (seperti daftar rincian file di sub-menu `[p]` Push Bertahap atau `[h]` Riwayat Commit) yang ingin diseragamkan juga dengan penanda `/nama_file [root]`?
 
 
 
