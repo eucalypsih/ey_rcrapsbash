@@ -573,6 +573,345 @@ Ganti bagian `for i in "${!diff_files[@]}"; do ... done` tersebut dengan kode be
 
 Apakah masih ada bagian menu lain (seperti daftar rincian file di sub-menu `[p]` Push Bertahap atau `[h]` Riwayat Commit) yang ingin diseragamkan juga dengan penanda `/nama_file [root]`?
 
+---
+
+qc: 
+masih ada bagian menu lain (seperti daftar rincian file di sub-menu `[p]` Push Bertahap yang ingin diseragamkan juga dengan penanda `/nama_file [root]`
+---
+
+aa: 
+Untuk menyeragamkan penanda `/nama_file [root]` di seluruh sub-menu `[pP]` (**Push Bertahap**) sekaligus menambal dua detail kecil yang masih tertinggal di sub-menu `[iI]` dan `[cC]` dalam skrip Anda, berikut pembaruan yang diperlukan:
+
+### 1. Sub-Menu `[pP]` — Daftar Rincian File Antrean Push (Baris ~1132)
+
+Ganti blok pembuatan `$f_list` dan cetak baris `└─ File:` di dalam loop `for idx_p in "${!pending_commits[@]}"; do` dengan kode berikut:
+
+```bash
+              # Ambil daftar file yang disentuh pada commit spesifik ini
+              mapfile -t c_files < <(git -C "$rp" diff-tree --no-commit-id --name-only -r "$p_full" 2>/dev/null)
+              f_count=${#c_files[@]}
+              
+              formatted_c_files=()
+              for cf in "${c_files[@]}"; do
+                if [[ "$cf" != */* ]]; then
+                  formatted_c_files+=("/${cf} ${FG_YELLOW}[root]${LIGHT_GRAY}")
+                else
+                  formatted_c_files+=("/${cf}")
+                fi
+              done
+              
+              f_list=$(printf "%s, " "${formatted_c_files[@]}" | sed 's/, $//')
+              [ -z "$f_list" ] && f_list="(commit kosong)"
+
+```
+
+- sebelum diubah
+```bash
+              (( idx_p % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+              
+              # Ambil file-file yang disentuh pada commit spesifik ini
+              # Ambil daftar file yang disentuh pada commit spesifik ini
+              mapfile -t c_files < <(git -C "$rp" diff-tree --no-commit-id --name-only -r "$p_full" 2>/dev/null)
+              f_count=${#c_files[@]}
+              f_list=$(printf "%s, " "${c_files[@]}" | sed 's/, $//')
+              [ -z "$f_list" ] && f_list="(commit kosong)"
+              
+              if [ "$behind_cnt" -eq 0 ]; then
+                p_badge="${FG_GREEN}[Push Biasa]"
+
+```
+
+- sesudah diubah
+```bash
+              (( idx_p % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+              
+              # Ambil file-file yang disentuh pada commit spesifik ini
+              # Ambil daftar file yang disentuh pada commit spesifik ini
+              mapfile -t c_files < <(git -C "$rp" diff-tree --no-commit-id --name-only -r "$p_full" 2>/dev/null)
+              f_count=${#c_files[@]}
+              
+              formatted_c_files=()
+              for cf in "${c_files[@]}"; do
+                if [[ "$cf" != */* ]]; then
+                  formatted_c_files+=("/${cf} ${FG_YELLOW}[root]${LIGHT_GRAY}")
+                else
+                  formatted_c_files+=("/${cf}")
+                fi
+              done
+              
+              f_list=$(printf "%s, " "${formatted_c_files[@]}" | sed 's/, $//')
+              [ -z "$f_list" ] && f_list="(commit kosong)"
+              
+              if [ "$behind_cnt" -eq 0 ]; then
+                p_badge="${FG_GREEN}[Push Biasa]"
+
+```
+
+*(Gunakan `%b` untuk mencetak `$f_list` pada `printf` agar warna `${FG_YELLOW}` pada `[root]` ter-render rapi):*
+
+```bash
+              printf "%b%b [%d] %b%s%b (%s) %b%b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((idx_p+1)) "$FG_CYAN" "$p_short" "${FG_REDUP}${bg_row}" "$p_msg" "$p_badge" "$multi_badge" "${NC}"
+              printf "%b      ${LIGHT_GRAY}└─ File: %b\033[K%b\n" "$bg_row" "$f_list" "${NC}"
+
+```
+
+- sebelum diubah
+```bash
+              # DETEKSI OTOMATIS: Commit yang melibatkan 2 file atau lebih
+              multi_badge=""
+              if [ "$f_count" -ge 2 ]; then
+                multi_badge=" ${RED}[!] Multi-File (${f_count} File)${NC}"
+                multi_file_commits+=("$((idx_p+1))")
+              fi
+              
+              printf "%b%b [%d] %b%s%b (%s) %b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((idx_p+1)) "$FG_CYAN" "$p_short" "${FG_REDUP}${bg_row}" "$p_msg" "$p_badge" "${NC}"
+              printf "%b      ${LIGHT_GRAY}└─ File: %s\033[K%b\n" "$bg_row" "$f_list" "${NC}"
+            done
+
+```
+
+- sesudah diubah
+```bash
+              # DETEKSI OTOMATIS: Commit yang melibatkan 2 file atau lebih
+              multi_badge=""
+              if [ "$f_count" -ge 2 ]; then
+                multi_badge=" ${RED}[!] Multi-File (${f_count} File)${NC}"
+                multi_file_commits+=("$((idx_p+1))")
+              fi
+              
+              printf "%b%b [%d] %b%s%b (%s) %b%b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((idx_p+1)) "$FG_CYAN" "$p_short" "${FG_REDUP}${bg_row}" "$p_msg" "$p_badge" "$multi_badge" "${NC}"
+              printf "%b      ${LIGHT_GRAY}└─ File: %b\033[K%b\n" "$bg_row" "$f_list" "${NC}"
+            done
+
+```
+
+### 2. Sub-Menu `[pP]` — Pratinjau Pemecahan Commit Multi-File `[s]` (Baris ~1205)
+
+Perbarui tampilan daftar file yang akan dipecah pada aksi `[s]` agar memakai format `/nama_file [root]` yang sama:
+
+```bash
+                for idx_se in "${!split_entries[@]}"; do
+                  se_st=$(echo "${split_entries[$idx_se]}" | awk '{print $1}')
+                  se_fp=$(echo "${split_entries[$idx_se]}" | cut -f2-)
+                  if [[ "$se_fp" != */* ]]; then
+                    disp_se="/${se_fp} ${FG_YELLOW}[root]${NC}"
+                  else
+                    disp_se="/${se_fp}"
+                  fi
+                  echo -e "  $((idx_se+1)). [${se_st}] ${LIGHT_GRAY}${disp_se}${NC}"
+                done
+
+```
+
+- sebelum diubah
+```bash
+                echo -e "Akan dipecah menjadi ${FG_GREEN}${#split_entries[@]} commit satuan${NC}:"
+                
+                for idx_se in "${!split_entries[@]}"; do
+                  se_st=$(echo "${split_entries[$idx_se]}" | awk '{print $1}')
+                  se_fp=$(echo "${split_entries[$idx_se]}" | cut -f2-)
+                  echo -e "  $((idx_se+1)). [${se_st}] ${LIGHT_GRAY}${se_fp}${NC}"
+                done
+                
+                _line "-" 50 "$FG_YELLOW"
+                echo -e "Pilih format pesan commit hasil pemecahan:"
+
+```
+
+- sesudah diubah
+```bash
+                echo -e "Akan dipecah menjadi ${FG_GREEN}${#split_entries[@]} commit satuan${NC}:"
+                
+                for idx_se in "${!split_entries[@]}"; do
+                  se_st=$(echo "${split_entries[$idx_se]}" | awk '{print $1}')
+                  se_fp=$(echo "${split_entries[$idx_se]}" | cut -f2-)
+                  if [[ "$se_fp" != */* ]]; then
+                    disp_se="/${se_fp} ${FG_YELLOW}[root]${NC}"
+                  else
+                    disp_se="/${se_fp}"
+                  fi
+                  echo -e "  $((idx_se+1)). [${se_st}] ${LIGHT_GRAY}${disp_se}${NC}"
+                done
+                
+                _line "-" 50 "$FG_YELLOW"
+                echo -e "Pilih format pesan commit hasil pemecahan:"
+
+```
+
+---
+
+### 3. Tambalan Detail Kecil di `[iI]` dan `[cC]` (Agar 100% Konsisten)
+
+Pada skrip yang Anda lampirkan, terdapat dua baris di dalam loop tampilan kedua (saat nomor file sedang dipilih) yang masih mencetak variabel lama atau specifier `%s` :
+
+**1. Di Sub-Menu `[iI]` (Baris ~917–927):** Bagian `elif [ -n "${injected_log[$f_path]}" ]` dan `else` masih memakai `$f_path` dengan `%s` . Ganti menjadi `"$display_f"` dengan `%b` :
+
+```bash
+           elif [ -n "${injected_log[$f_path]}" ]; then
+             bg_row="$BG_ZEBRA_1"
+             (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+             printf "%b%b ✓ [%d] %b %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+             "$bg_row" "$FG_GREEN" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_GREEN" "${injected_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+           else
+             bg_row="$BG_ZEBRA_1"
+             (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+             printf "%b%b   [%d] %b %b %b(%s)%b\033[K%b\n" \
+             "$bg_row" "$FG_REDUP" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "${FG_REDUP}${bg_row}" "${NC}"
+           fi
+
+```
+
+- sebelum diubah
+```bash
+              elif [ -n "${injected_log[$f_path]}" ]; then
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b ✓ [%d] %s %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+                "$bg_row" "$FG_GREEN" $((i+1)) "$f_path" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_GREEN" "${injected_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+              else
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b   [%d] %s %b %b(%s)%b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((i+1)) "$f_path" "$status_tag" "$FG_CYAN" "$stat_label" "${FG_REDUP}${bg_row}" "${NC}"
+              fi
+
+```
+
+- sesudah diubah
+```bash
+              elif [ -n "${injected_log[$f_path]}" ]; then
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b ✓ [%d] %b %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+                "$bg_row" "$FG_GREEN" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_GREEN" "${injected_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+              else
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b   [%d] %b %b %b(%s)%b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "${FG_REDUP}${bg_row}" "${NC}"
+              fi
+
+```
+
+**2. Di Sub-Menu `[cC]` (Baris ~1686):** Blok `else` paling bawah memakai `%s` untuk `"$display_f"`, yang akan mencetak kode warna mentah `\033[38;2;...` di layar. Ubah `%s` menjadi `%b` :
+
+```bash
+           else
+             bg_row="$BG_ZEBRA_1"
+             (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+             printf "%b%b   [%d] %b %b %b(%s)%b\033[K%b\n" \
+               "$bg_row" "$FG_REDUP" $((i+1)) "$display_f" "$st_tag" "$FG_CYAN" "$stat_lbl" "${FG_REDUP}${bg_row}" "${NC}"
+           fi
+
+```
+
+### Hasil Tampilan Akhir di Sub-Menu `[p]`
+
+* **File di Root:** `└─ File: /README.md [root], /rp.txt [root]`
+* **File di Subfolder:** `└─ File: /modul_sh/utils.sh, /README.md [root]`
+
+Apakah Anda juga ingin menyamakan penanda `/nama_file [root]` pada **rincian file di bawah folder/item pada Menu Utama Sparse-Checkout** (bagian `detail_perubahan_lines` untuk status perubahan lokal maupun `Butuh Sinkronisasi`), atau seluruh tampilan sudah sesuai kebutuhan Anda?
+
+---
+
+qc: 
+ingin menyamakan penanda `/nama_file [root]` pada **rincian file di bawah folder/item pada Menu Utama Sparse-Checkout** (bagian `detail_perubahan_lines` untuk status perubahan lokal maupun `Butuh Sinkronisasi`)
+
+---
+
+aa: 
+Untuk menyeragamkan tampilan rincian file di bawah item/folder pada **Menu Utama Sparse-Checkout** (`detail_perubahan_lines`), Anda perlu memformat jalur file (`$f_rel` dan `$s_path`) dengan awalan `/` serta label `[root]` jika tidak mengandung tanda garis miring (`!= */*`).
+
+### 1. Bagian Status Perubahan Lokal (Belum Di-commit)
+
+Cari baris penyimpanan ke array `detail_perubahan_lines` pada blok `if [ -n "$perubahan_lokal" ]` (sekitar baris 546), lalu ganti dengan kode berikut:
+
+```bash
+            # Simpan rincian maksimal 3 file pertama agar menu tidak meluber
+            if [ "${#detail_perubahan_lines[@]}" -lt 3 ]; then
+              if [[ "$f_rel" != */* ]]; then
+                disp_f_rel="/${f_rel} ${FG_YELLOW}[root]"
+              else
+                disp_f_rel="/${f_rel}"
+              fi
+              detail_perubahan_lines+=("      ${FG_REDUP}└─ ${LIGHT_GRAY}${disp_f_rel} ${tag_st} ${FG_CYAN}(+${add_c} -${del_c})${NC}")
+            fi
+
+```
+
+- sebelum diubah
+```bash
+            # Simpan rincian maksimal 3 file pertama agar menu tidak meluber
+            if [ "${#detail_perubahan_lines[@]}" -lt 3 ]; then
+              detail_perubahan_lines+=("      ${FG_REDUP}└─ ${LIGHT_GRAY}${f_rel} ${tag_st} ${FG_CYAN}(+${add_c} -${del_c})${NC}")
+            fi
+
+```
+
+### 2. Bagian Status Butuh Sinkronisasi (Sudah Di-commit, Belum Di-push)
+
+Cari baris penyimpanan ke array `detail_perubahan_lines` pada blok `if [ "$jml_sync_f" -le 3 ]` (sekitar baris 618), lalu ganti dengan kode berikut:
+
+```bash
+                commit_badge=""
+                [ -n "$f_commit_info" ] && commit_badge=" ${BLUE}[Commit: ${f_commit_info}]${NC}"
+                
+                if [[ "$s_path" != */* ]]; then
+                  disp_s_path="/${s_path} ${FG_YELLOW}[root]"
+                else
+                  disp_s_path="/${s_path}"
+                fi
+                
+                detail_perubahan_lines+=("      ${FG_REDUP}└─ ${LIGHT_GRAY}${disp_s_path} ${tag_s} ${FG_CYAN}(+${s_add} -${s_del})${commit_badge} ${push_type_tag}")
+
+```
+
+- sebelum diubah
+```bash
+                commit_badge=""
+                [ -n "$f_commit_info" ] && commit_badge=" ${BLUE}[Commit: ${f_commit_info}]${NC}"
+                
+                detail_perubahan_lines+=("      ${FG_REDUP}└─ ${LIGHT_GRAY}${s_path} ${tag_s} ${FG_CYAN}(+${s_add} -${s_del})${commit_badge} ${push_type_tag}")
+              fi
+            done < <(git -C "$rp" diff --numstat "origin/${current_branch}" "HEAD" "${pathspec_args[@]}" 2>/dev/null)
+
+```
+
+- sesudah diubah
+```bash
+                commit_badge=""
+                [ -n "$f_commit_info" ] && commit_badge=" ${BLUE}[Commit: ${f_commit_info}]${NC}"
+                
+                if [[ "$s_path" != */* ]]; then
+                  disp_s_path="/${s_path} ${FG_YELLOW}[root]"
+                else
+                  disp_s_path="/${s_path}"
+                fi
+                
+                detail_perubahan_lines+=("      ${FG_REDUP}└─ ${LIGHT_GRAY}${disp_s_path} ${tag_s} ${FG_CYAN}(+${s_add} -${s_del})${commit_badge} ${push_type_tag}")
+
+```
+
+---
+
+### Hasil Tampilan di Menu Utama Sparse-Checkout
+
+* **Di bawah `[1] / (Direktori Utama / Root)`:**
+  * `└─ /README.md [root] [Ubah/M] (+2 -1)`
+  * `└─ /rp.txt [root] [Ubah/M] (+1 -0) [Commit: a1b2c3d u5] [Push Biasa]`
+* **Di bawah `[2] /modul_sh`:**
+  * `└─ /modul_sh/utils.sh [Ubah/M] (+5 -2)`
+
+Dengan pembaruan ini, seluruh daftar dan rincian file dari menu utama hingga ke semua sub-menu (`[a]`, `[e]`, `[d]`, `[c]`, `[i]`, dan `[p]`) telah menggunakan standar tampilan `/nama_file [root]` yang seragam.
+
+Apakah masih ada bagian lain pada skrip (seperti pratinjau isi folder saat membuat file baru `[n]` atau daftar perbedaan berkas saat keluar `[q]`) yang ingin Anda rapikan juga, atau sudah selesai seluruhnya?
+
+
+
+
 
 
 
@@ -1719,7 +2058,12 @@ while true; do # Loop Utama (Tingkat 2 dari dalam)
             
             # Simpan rincian maksimal 3 file pertama agar menu tidak meluber
             if [ "${#detail_perubahan_lines[@]}" -lt 3 ]; then
-              detail_perubahan_lines+=("      ${FG_REDUP}└─ ${LIGHT_GRAY}${f_rel} ${tag_st} ${FG_CYAN}(+${add_c} -${del_c})${NC}")
+              if [[ "$f_rel" != */* ]]; then
+                disp_f_rel="/${f_rel} ${FG_YELLOW}[root]"
+              else
+                disp_f_rel="/${f_rel}"
+              fi
+              detail_perubahan_lines+=("      ${FG_REDUP}└─ ${LIGHT_GRAY}${disp_f_rel} ${tag_st} ${FG_CYAN}(+${add_c} -${del_c})${NC}")
             fi
           done <<< "$perubahan_lokal"
           
@@ -1791,7 +2135,13 @@ while true; do # Loop Utama (Tingkat 2 dari dalam)
                 commit_badge=""
                 [ -n "$f_commit_info" ] && commit_badge=" ${BLUE}[Commit: ${f_commit_info}]${NC}"
                 
-                detail_perubahan_lines+=("      ${FG_REDUP}└─ ${LIGHT_GRAY}${s_path} ${tag_s} ${FG_CYAN}(+${s_add} -${s_del})${commit_badge} ${push_type_tag}")
+                if [[ "$s_path" != */* ]]; then
+                  disp_s_path="/${s_path} ${FG_YELLOW}[root]"
+                else
+                  disp_s_path="/${s_path}"
+                fi
+                
+                detail_perubahan_lines+=("      ${FG_REDUP}└─ ${LIGHT_GRAY}${disp_s_path} ${tag_s} ${FG_CYAN}(+${s_add} -${s_del})${commit_badge} ${push_type_tag}")
               fi
             done < <(git -C "$rp" diff --numstat "origin/${current_branch}" "HEAD" "${pathspec_args[@]}" 2>/dev/null)
             
@@ -2250,6 +2600,12 @@ while true; do # Loop Utama (Tingkat 2 dari dalam)
             f_path=$(echo "${diff_files[$i]}" | cut -f2-)
             stat_label="${file_numstat[$f_path]:-+0 -0}"
             
+            if [[ "$f_path" != */* ]]; then
+              display_f="/${f_path} ${FG_YELLOW}[root]"
+            else
+              display_f="/${f_path}"
+            fi
+            
             if [ "$st_code" == "A" ]; then
               status_tag="${FG_GREEN}[Baru/A]"
             else
@@ -2258,11 +2614,11 @@ while true; do # Loop Utama (Tingkat 2 dari dalam)
             
             if [ -n "${injected_log[$f_path]}" ]; then
               # Tandai item yang sudah selesai diinjeksi beserta pesan commit-nya
-              printf "%b%b ✓ [%d] %s %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
-                "$bg_row" "$FG_GREEN" $((i+1)) "$f_path" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_GREEN" "${injected_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+              printf "%b%b ✓ [%d] %b %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+                "$bg_row" "$FG_GREEN" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_GREEN" "${injected_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
             else
-              printf "%b%b   [%d] %s %b %b(%s)%b\033[K%b\n" \
-                "$bg_row" "$FG_REDUP" $((i+1)) "$f_path" "$status_tag" "$FG_CYAN" "$stat_label" "${FG_REDUP}${bg_row}" "${NC}"
+              printf "%b%b   [%d] %b %b %b(%s)%b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "${FG_REDUP}${bg_row}" "${NC}"
             fi
           done
           
@@ -2320,6 +2676,12 @@ while true; do # Loop Utama (Tingkat 2 dari dalam)
               f_path=$(echo "${diff_files[$i]}" | cut -f2-)
               stat_label="${file_numstat[$f_path]:-+0 -0}"
               
+              if [[ "$f_path" != */* ]]; then
+                display_f="/${f_path} ${FG_YELLOW}[root]"
+              else
+                display_f="/${f_path}"
+              fi
+              
               if [ "$st_code" == "A" ]; then
                 status_tag="${FG_GREEN}[Baru/A]"
               else
@@ -2328,18 +2690,18 @@ while true; do # Loop Utama (Tingkat 2 dari dalam)
               
               if [ "$i" -eq "$selected_idx" ]; then
                 # Baris yang sedang dipilih diberi tanda panah ▶ & label [ TERPILIH ]
-printf "%b%b ▶ [%d] %s %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
-                "$BG_ZEBRA_2" "$FG_GREEN" $((i+1)) "$f_path" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_YELLOW" "$auto_msg" "${FG_GREEN}${BG_ZEBRA_2}" "${NC}"
+                printf "%b%b ▶ [%d] %b %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
+                "$BG_ZEBRA_2" "$FG_GREEN" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_YELLOW" "$auto_msg" "${FG_GREEN}${BG_ZEBRA_2}" "${NC}"
               elif [ -n "${injected_log[$f_path]}" ]; then
-              bg_row="$BG_ZEBRA_1"
-              (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
-              printf "%b%b ✓ [%d] %s %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
-                "$bg_row" "$FG_GREEN" $((i+1)) "$f_path" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_GREEN" "${injected_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b ✓ [%d] %b %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+                "$bg_row" "$FG_GREEN" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "$FG_GREEN" "${injected_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
               else
-              bg_row="$BG_ZEBRA_1"
-              (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
-              printf "%b%b   [%d] %s %b %b(%s)%b\033[K%b\n" \
-                "$bg_row" "$FG_REDUP" $((i+1)) "$f_path" "$status_tag" "$FG_CYAN" "$stat_label" "${FG_REDUP}${bg_row}" "${NC}"
+                bg_row="$BG_ZEBRA_1"
+                (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
+                printf "%b%b   [%d] %b %b %b(%s)%b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((i+1)) "$display_f" "$status_tag" "$FG_CYAN" "$stat_label" "${FG_REDUP}${bg_row}" "${NC}"
               fi
             done
             
@@ -2948,7 +3310,17 @@ printf "%b%b ▶ [%d] %s %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
               # Ambil daftar file yang disentuh pada commit spesifik ini
               mapfile -t c_files < <(git -C "$rp" diff-tree --no-commit-id --name-only -r "$p_full" 2>/dev/null)
               f_count=${#c_files[@]}
-              f_list=$(printf "%s, " "${c_files[@]}" | sed 's/, $//')
+              
+              formatted_c_files=()
+              for cf in "${c_files[@]}"; do
+                if [[ "$cf" != */* ]]; then
+                  formatted_c_files+=("/${cf} ${FG_YELLOW}[root]${LIGHT_GRAY}")
+                else
+                  formatted_c_files+=("/${cf}")
+                fi
+              done
+              
+              f_list=$(printf "%s, " "${formatted_c_files[@]}" | sed 's/, $//')
               [ -z "$f_list" ] && f_list="(commit kosong)"
               
               if [ "$behind_cnt" -eq 0 ]; then
@@ -2964,9 +3336,9 @@ printf "%b%b ▶ [%d] %s %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
                 multi_file_commits+=("$((idx_p+1))")
               fi
               
-              printf "%b%b [%d] %b%s%b (%s) %b\033[K%b\n" \
-                "$bg_row" "$FG_REDUP" $((idx_p+1)) "$FG_CYAN" "$p_short" "${FG_REDUP}${bg_row}" "$p_msg" "$p_badge" "${NC}"
-              printf "%b      ${LIGHT_GRAY}└─ File: %s\033[K%b\n" "$bg_row" "$f_list" "${NC}"
+              printf "%b%b [%d] %b%s%b (%s) %b%b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((idx_p+1)) "$FG_CYAN" "$p_short" "${FG_REDUP}${bg_row}" "$p_msg" "$p_badge" "$multi_badge" "${NC}"
+              printf "%b      ${LIGHT_GRAY}└─ File: %b\033[K%b\n" "$bg_row" "$f_list" "${NC}"
             done
             
             _line "-" 50 "$FG_CYAN"
@@ -3023,7 +3395,12 @@ printf "%b%b ▶ [%d] %s %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
                 for idx_se in "${!split_entries[@]}"; do
                   se_st=$(echo "${split_entries[$idx_se]}" | awk '{print $1}')
                   se_fp=$(echo "${split_entries[$idx_se]}" | cut -f2-)
-                  echo -e "  $((idx_se+1)). [${se_st}] ${LIGHT_GRAY}${se_fp}${NC}"
+                  if [[ "$se_fp" != */* ]]; then
+                    disp_se="/${se_fp} ${FG_YELLOW}[root]${NC}"
+                  else
+                    disp_se="/${se_fp}"
+                  fi
+                  echo -e "  $((idx_se+1)). [${se_st}] ${LIGHT_GRAY}${disp_se}${NC}"
                 done
                 
                 _line "-" 50 "$FG_YELLOW"
@@ -3448,6 +3825,12 @@ printf "%b%b ▶ [%d] %s %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
             f_path="${local_change_items[$i]#*|}"
             stat_lbl="${c_stat_map[$f_path]:-+0 -0}"
             
+            if [[ "$f_path" != */* ]]; then
+              display_f="/${f_path} ${FG_YELLOW}[root]"
+            else
+              display_f="/${f_path}"
+            fi
+            
             if [[ "$st_xy" == "??" ]]; then
               st_tag="${FG_GREEN}[Baru/A]"
             elif [[ "$st_xy" =~ D ]]; then
@@ -3457,20 +3840,21 @@ printf "%b%b ▶ [%d] %s %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
             fi
             
             if [ -n "${c_done_log[$f_path]}" ]; then
-              printf "%b%b ✓ [%d] %s %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
-                "$bg_row" "$FG_GREEN" $((i+1)) "$f_path" "$st_tag" "$FG_CYAN" "$stat_lbl" "$FG_GREEN" "${c_done_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+              printf "%b%b ✓ [%d] %b %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+                "$bg_row" "$FG_GREEN" $((i+1)) "$display_f" "$st_tag" "$FG_CYAN" "$stat_lbl" "$FG_GREEN" "${c_done_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
             else
-              printf "%b%b   [%d] %s %b %b(%s)%b\033[K%b\n" \
-                "$bg_row" "$FG_REDUP" $((i+1)) "$f_path" "$st_tag" "$FG_CYAN" "$stat_lbl" "${FG_REDUP}${bg_row}" "${NC}"
+              printf "%b%b   [%d] %b %b %b(%s)%b\033[K%b\n" \
+                "$bg_row" "$FG_REDUP" $((i+1)) "$display_f" "$st_tag" "$FG_CYAN" "$stat_lbl" "${FG_REDUP}${bg_row}" "${NC}"
             fi
           done
           
           _line "-" 50 "$FG_CYAN"
           echo -e " [d] ${FG_CYAN}Lihat Diff Baris Perubahan File${NC}"
+          echo -e " [r] ${RED}Revert / Batalkan Perubahan File (Restore ke HEAD)${NC}"
           echo -e " [q] ${FG_GREEN}Selesai & Langsung Sinkron Push ke Remote${NC}"
           echo -e " [b] ${FG_YELLOW}Kembali ke Menu Sparse-Checkout${NC}"
           _line "=" 50 "$FG_CYAN"
-          _p "Pilih nomor file untuk di-commit satuan"
+          _p "Pilih nomor file untuk di-commit satuan, atau opsi [d/r/q/b]"
           read -r c_pilihan
           
           [[ "$c_pilihan" =~ ^[bB]$ ]] && break
@@ -3497,6 +3881,72 @@ printf "%b%b ▶ [%d] %s %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
               _line "=" 50 "$FG_CYAN"
               _p "Tekan [Enter] untuk kembali"
               read -r _
+            fi
+            continue
+          fi
+          
+          # =================================================================
+          # OPSI [r]: REVERT / BATALKAN PERUBAHAN FILE LOKAL (0-BYTE AMAN)
+          # =================================================================
+          if [[ "$c_pilihan" =~ ^[rR]$ ]]; then
+            _p "Masukkan nomor file yang ingin dibatalkan perubahannya (1-${#local_change_items[@]})"
+            read -r cr_num
+            
+            if [[ "$cr_num" =~ ^[0-9]+$ ]] && [ "$cr_num" -ge 1 ] && [ "$cr_num" -le "${#local_change_items[@]}" ]; then
+              r_idx=$((cr_num - 1))
+              r_st="${local_change_items[$r_idx]%%|*}"
+              r_file="${local_change_items[$r_idx]#*|}"
+              
+              if [ -n "${c_done_log[$r_file]}" ]; then
+                _w "File '${r_file}' sudah di-commit (${c_done_log[$r_file]}). Gunakan menu [v]->[r] untuk reset commit."
+                sleep 1.5
+                continue
+              fi
+              
+              _line "-" 50 "$FG_YELLOW"
+              if [[ "$r_st" == "??" ]]; then
+                echo -e "File baru '${FG_YELLOW}${r_file}${NC}' akan ${RED}DIHAPUS PERMANEN${NC} dari lokal."
+              else
+                echo -e "Perubahan pada '${FG_YELLOW}${r_file}${NC}' akan ${RED}DIBATALKAN${NC} (kembali ke isi HEAD)."
+              fi
+              _pd "Yakin ingin membatalkan perubahan file ini?"
+              read -r konf_rev
+              
+              if [[ "$konf_rev" =~ ^[yY]$ ]]; then
+                if [[ "$r_st" == "??" ]]; then
+                  # File baru (untracked): hapus fisik & bersihkan sparse path
+                  rm -f "${rp}/${r_file}"
+                  _unregister_sparse_path "$rp" "$r_file"
+                  _refresh_targets "$rp"
+                  c_done_log["$r_file"]="DIBATALKAN (Dihapus)"
+                  _o "File baru '${r_file}' berhasil dihapus."
+                elif [[ "$r_st" =~ D ]]; then
+                  # File terhapus (git rm): kembalikan dari HEAD ke disk & indeks
+                  mkdir -p "$(dirname "${rp}/${r_file}")"
+                  git -C "$rp" show "HEAD:${r_file}" > "${rp}/${r_file}" 2>/dev/null
+                  obj_info=$(git -C "$rp" ls-tree HEAD -- "$r_file" 2>/dev/null)
+                  obj_m=$(echo "$obj_info" | awk '{print $1}')
+                  obj_h=$(echo "$obj_info" | awk '{print $3}')
+                  git -C "$rp" update-index --add --no-skip-worktree --cacheinfo "${obj_m},${obj_h},${r_file}" 2>/dev/null
+                  _register_sparse_path "$rp" "$r_file"
+                  c_done_log["$r_file"]="DIPULIHKAN (HEAD)"
+                  _o "File '${r_file}' berhasil dipulihkan dari HEAD."
+                else
+                  # File dimodifikasi (M): timpa kembali dari HEAD tanpa ganggu indeks 0-Byte
+                  git -C "$rp" show "HEAD:${r_file}" > "${rp}/${r_file}" 2>/dev/null
+                  git -C "$rp" update-index --no-skip-worktree -- "$r_file" 2>/dev/null
+                  git -C "$rp" update-index --refresh &>/dev/null
+                  c_done_log["$r_file"]="DIREVERT (HEAD)"
+                  _o "Perubahan pada '${r_file}' berhasil dibatalkan (kembali ke HEAD)."
+                fi
+                sleep 1.2
+              else
+                _c "Revert dibatalkan."
+                sleep 0.8
+              fi
+            else
+              _an "Nomor file tidak valid."
+              sleep 1
             fi
             continue
           fi
@@ -3531,6 +3981,12 @@ printf "%b%b ▶ [%d] %s %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
               f_path="${local_change_items[$i]#*|}"
               stat_lbl="${c_stat_map[$f_path]:-+0 -0}"
               
+              if [[ "$f_path" != */* ]]; then
+                display_f="/${f_path} ${FG_YELLOW}[root]"
+              else
+                display_f="/${f_path}"
+              fi
+              
               if [[ "$st_xy" == "??" ]]; then
                 st_tag="${FG_GREEN}[Baru/A]"
               elif [[ "$st_xy" =~ D ]]; then
@@ -3540,18 +3996,18 @@ printf "%b%b ▶ [%d] %s %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
               fi
               
               if [ "$i" -eq "$sel_idx" ]; then
-                printf "%b%b ▶ [%d] %s %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
-                  "$BG_ZEBRA_2" "$FG_GREEN" $((i+1)) "$f_path" "$st_tag" "$FG_CYAN" "$stat_lbl" "$FG_YELLOW" "$auto_msg" "${FG_GREEN}${BG_ZEBRA_2}" "${NC}"
+                printf "%b%b ▶ [%d] %b %b %b(%s) %b◀ [ TARGET: %s ]%b\033[K%b\n" \
+                  "$BG_ZEBRA_2" "$FG_GREEN" $((i+1)) "$display_f" "$st_tag" "$FG_CYAN" "$stat_lbl" "$FG_YELLOW" "$auto_msg" "${FG_GREEN}${BG_ZEBRA_2}" "${NC}"
               elif [ -n "${c_done_log[$f_path]}" ]; then
                 bg_row="$BG_ZEBRA_1"
                 (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
-                printf "%b%b ✓ [%d] %s %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
-                  "$bg_row" "$FG_GREEN" $((i+1)) "$f_path" "$st_tag" "$FG_CYAN" "$stat_lbl" "$FG_GREEN" "${c_done_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
+                printf "%b%b ✓ [%d] %b %b %b(%s) %b[ SELESAI: %s ]%b\033[K%b\n" \
+                  "$bg_row" "$FG_GREEN" $((i+1)) "$display_f" "$st_tag" "$FG_CYAN" "$stat_lbl" "$FG_GREEN" "${c_done_log[$f_path]}" "${FG_GREEN}${bg_row}" "${NC}"
               else
                 bg_row="$BG_ZEBRA_1"
                 (( i % 2 != 0 )) && bg_row="$BG_ZEBRA_2"
-                printf "%b%b   [%d] %s %b %b(%s)%b\033[K%b\n" \
-                  "$bg_row" "$FG_REDUP" $((i+1)) "$f_path" "$st_tag" "$FG_CYAN" "$stat_lbl" "${FG_REDUP}${bg_row}" "${NC}"
+                printf "%b%b   [%d] %b %b %b(%s)%b\033[K%b\n" \
+                  "$bg_row" "$FG_REDUP" $((i+1)) "$display_f" "$st_tag" "$FG_CYAN" "$stat_lbl" "${FG_REDUP}${bg_row}" "${NC}"
               fi
             done
             
