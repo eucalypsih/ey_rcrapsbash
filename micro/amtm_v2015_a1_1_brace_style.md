@@ -721,6 +721,42 @@ go build -o micro ./cmd/micro && install -m 755 micro $PREFIX/bin/micro
 
 Apakah Anda juga ingin menyertakan perubahan file dokumentasi (`runtime/help/*.md`) ke dalam `matchblock.patch`, atau sudah cukup dengan patch kode sumber utama di atas?
 
+---
+
+<br>
+
+---
+
+<br>
+
+---
+
+aa: 
+Untuk melakukan *shallow clone* (`--depth=1`) langsung pada commit SHA tertentu tanpa mengunduh seluruh riwayat repositori, gunakan kombinasi perintah `git init` + `git fetch --depth=1` karena opsi `--branch` pada `git clone` hanya menerima nama *branch* atau *tag*, bukan hash SHA.
+
+### Langkah-langkah Mengunduh Commit SHA Tertentu
+
+```bash
+mkdir micro && cd micro
+git init -q
+git remote add origin git@github.com:micro-editor/micro.git
+git fetch -q --depth=1 origin 8ceb2874bc76c906977a4ad418cad8a061c018dd
+git checkout -q FETCH_HEAD
+```
+
+*(Catatan: Jika Anda tidak memakai kunci SSH GitHub di Termux/terminal, ganti URL remote menjadi `https://github.com`).*
+
+### Langsung Terapkan Patch & Build (Satu Alur)
+
+Setelah `git checkout -q FETCH_HEAD` selesai, Anda bisa langsung menerapkan file `matchblock.patch` dan mengompilasinya:
+
+```bash
+patch -p1 < ../matchblock.patch
+go build -o micro ./cmd/micro
+install -m 755 micro $PREFIX/bin/micro
+```
+
+Apakah Anda ingin menjadikan rangkaian perintah clone SHA + apply patch + build di atas menjadi satu **skrip shell otomatis (`.sh`)** agar tinggal sekali jalan?
 
 
 
