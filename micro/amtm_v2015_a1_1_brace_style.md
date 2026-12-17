@@ -751,9 +751,9 @@ git checkout -q FETCH_HEAD
 Setelah `git checkout -q FETCH_HEAD` selesai, Anda bisa langsung menerapkan file `matchblock.patch` dan mengompilasinya:
 
 ```bash
-patch -p1 < ../matchblock.patch
-go build -o micro ./cmd/micro
-install -m 755 micro $PREFIX/bin/micro
+patch -p1 < matchblock.patch
+make build                         # go build -o micro ./cmd/micro
+mv micro $PREFIX/bin/micro         # install -m 755 micro $PREFIX/bin/micro
 ```
 
 Apakah Anda ingin menjadikan rangkaian perintah clone SHA + apply patch + build di atas menjadi satu **skrip shell otomatis (`.sh`)** agar tinggal sekali jalan?
