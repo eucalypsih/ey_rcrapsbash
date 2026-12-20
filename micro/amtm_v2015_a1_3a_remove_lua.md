@@ -11,10 +11,10 @@ Untuk melakukan *shallow clone* (`--depth=1`) langsung pada commit SHA tertentu 
 ### Langkah-langkah Mengunduh Commit SHA Tertentu
 
 ```bash
-mkdir micro && cd micro && sleep 0.5 \
-git init -q && sleep 0.5 \
-git remote add origin git@github.com:micro-editor/micro.git && sleep 0.5 \
-git fetch -q --depth=1 origin 8ceb2874bc76c906977a4ad418cad8a061c018dd && sleep 0.5 \
+mkdir micro && cd micro && sleep 0.5 && \
+git init -q && sleep 0.5 && \
+git remote add origin git@github.com:micro-editor/micro.git && sleep 0.5 && \
+git fetch -q --depth=1 origin 8ceb2874bc76c906977a4ad418cad8a061c018dd && sleep 0.5 && \
 git checkout -q FETCH_HEAD
 
 ```
