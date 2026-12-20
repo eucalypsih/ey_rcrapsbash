@@ -11,11 +11,12 @@ Untuk melakukan *shallow clone* (`--depth=1`) langsung pada commit SHA tertentu 
 ### Langkah-langkah Mengunduh Commit SHA Tertentu
 
 ```bash
-mkdir micro && cd micro
-git init -q
-git remote add origin git@github.com:micro-editor/micro.git
-git fetch -q --depth=1 origin 8ceb2874bc76c906977a4ad418cad8a061c018dd
+mkdir micro && cd micro && sleep 0.5 \
+git init -q && sleep 0.5 \
+git remote add origin git@github.com:micro-editor/micro.git && sleep 0.5 \
+git fetch -q --depth=1 origin 8ceb2874bc76c906977a4ad418cad8a061c018dd && sleep 0.5 \
 git checkout -q FETCH_HEAD
+
 ```
 
 *(Catatan: Jika Anda tidak memakai kunci SSH GitHub di Termux/terminal, ganti URL remote menjadi `https://github.com`).*
@@ -471,6 +472,18 @@ install -m 755 micro $PREFIX/bin/micro
 
 Apakah Anda ingin menggabungkan ketiga patch (`remove_lua`, `fastdirty_hsplit`, dan `matchblock`) menjadi satu file patch tunggal setelah `make build` berhasil?
 
+---
+
+Melihat isi `runtime/runtime.go` tersebut, Anda cukup menghapus kata `plugins` pada baris 11 (`//go:embed`) sehingga direktori `runtime/plugins/` bisa dihapus total tanpa perlu file `.gitkeep`.
+
+### Perbaikan `runtime/runtime.go`
+
+Ubah baris 11 menjadi:
+
+```go
+//go:embed colorschemes help syntax
+
+```
 
 ---
 
@@ -680,6 +693,56 @@ index e0c409e..e78030e 100644
  			// immediately backup all buffers with unsaved changes
  			for _, b := range buffer.OpenBuffers {
  				if b.Modified() {
+diff --git a/go.mod b/go.mod
+index 2e243c2..12fcca2 100644
+--- a/go.mod
++++ b/go.mod
+@@ -18,7 +18,6 @@ require (
+ 	github.com/zyedidia/glob v0.0.0-20170209203856-dd4023a66dc3
+ 	golang.org/x/text v0.4.0
+ 	gopkg.in/yaml.v2 v2.2.8
+-	layeh.com/gopher-luar v1.0.11
+ )
+ 
+ require (
+diff --git a/go.sum b/go.sum
+index 2acd88f..75d4ed6 100644
+--- a/go.sum
++++ b/go.sum
+@@ -1,8 +1,5 @@
+ github.com/blang/semver v3.5.1+incompatible h1:cQNTCjp13qL8KC3Nbxr/y2Bqb63oX6wdnnjpJbkM4JQ=
+ github.com/blang/semver v3.5.1+incompatible/go.mod h1:kRBLl5iJ+tD4TcOOxsy/0fnwebNt5EWlYSAyrTnjyyk=
+-github.com/chzyer/logex v1.1.10/go.mod h1:+Ywpsq7O8HXn0nuIou7OrIPyXbp3wmkHB+jjWRnGsAI=
+-github.com/chzyer/readline v0.0.0-20180603132655-2972be24d48e/go.mod h1:nSuG5e5PlCu98SY8svDHJxuZscDgtXS6KTTbou5AhLI=
+-github.com/chzyer/test v0.0.0-20180213035817-a1ea475d72b1/go.mod h1:Q3SI9o4m/ZMnBNeIyt5eFwwo7qiLfzFZmjNmxjkiQlU=
+ github.com/creack/pty v1.1.18 h1:n56/Zwd5o6whRC5PMGretI4IdRLlmBXYNjScPaBgsbY=
+ github.com/creack/pty v1.1.18/go.mod h1:MOBLtS5ELjhRRrroQr9kyvTxUAFNvYEK993ew/Vr4O4=
+ github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
+@@ -20,8 +17,6 @@ github.com/kr/pty v1.1.1/go.mod h1:pFQYn66WHrOpPYNljwOMqo10TkYh1fy3cYio2l3bCsQ=
+ github.com/kr/text v0.1.0 h1:45sCR5RtlFHMR4UwH9sdQ5TC8v0qDQCHnXt+kaKSTVE=
+ github.com/kr/text v0.1.0/go.mod h1:4Jbv+DJW3UT/LiOwJeYQe1efqtUx/iVham/4vfdArNI=
+ github.com/kylelemons/godebug v1.1.0 h1:RPNrshWIDI6G2gRW9EHilWtl7Z6Sb1BR0xunSBf0SNc=
+-github.com/layeh/gopher-luar v1.0.11 h1:ss6t9OtykOiETBScJylSMPhuYAtOmpH5rSX10/wCcis=
+-github.com/layeh/gopher-luar v1.0.11/go.mod h1:TPnIVCZ2RJBndm7ohXyaqfhzjlZ+OA2SZR/YwL8tECk=
+ github.com/lucasb-eyer/go-colorful v1.0.3 h1:QIbQXiugsb+q10B+MI+7DI1oQLdmnep86tWFlaaUAac=
+ github.com/lucasb-eyer/go-colorful v1.0.3/go.mod h1:R4dSotOR9KMtayYi1e77YzuveK+i7ruzyGqttikkLy0=
+ github.com/mattn/go-isatty v0.0.20 h1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY=
+@@ -48,7 +43,6 @@ github.com/sergi/go-diff v1.1.0/go.mod h1:STckp+ISIX8hZLjrqAeVduY0gWCT9IjLuqbuNX
+ github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
+ github.com/stretchr/testify v1.4.0 h1:2E4SXV/wtOkTonXsotYi4li6zVWxYlZuYNCXe9XRJyk=
+ github.com/stretchr/testify v1.4.0/go.mod h1:j7eGeouHqKxXV5pUuKE4zz7dFj8WfuZ+81PSLYec5m4=
+-github.com/yuin/gopher-lua v0.0.0-20190206043414-8bfc7677f583/go.mod h1:gqRgreBUhTSL0GeU64rtZ3Uq3wtjOa/TB2YfrtkCbVQ=
+ github.com/yuin/gopher-lua v1.1.1 h1:kYKnWBjvbNP4XLT3+bPEwAXJx262OhaHDWDVOPjL46M=
+ github.com/yuin/gopher-lua v1.1.1/go.mod h1:GBR0iDaNXjAgGg9zfCvksxSRnQx76gclCIb7kdAd1Pw=
+ github.com/zyedidia/clipper v0.1.1 h1:HBgguFNDq/QmSQKBnhy4sMKzILINr139VEgAhftOUTw=
+@@ -57,7 +51,6 @@ github.com/zyedidia/glob v0.0.0-20170209203856-dd4023a66dc3 h1:oMHjjTLfGXVuyOQBY
+ github.com/zyedidia/glob v0.0.0-20170209203856-dd4023a66dc3/go.mod h1:YKbIYP//Eln8eDgAJGI3IDvR3s4Tv9Z9TGIOumiyQ5c=
+ github.com/zyedidia/poller v1.0.1 h1:Tt9S3AxAjXwWGNiC2TUdRJkQDZSzCBNVQ4xXiQ7440s=
+ github.com/zyedidia/poller v1.0.1/go.mod h1:vZXJOHGDcuK08GXhF6IAY0ZFd2WcgOR5DOTp84Uk5eE=
+-golang.org/x/sys v0.0.0-20190204203706-41f3e6584952/go.mod h1:STP8DvDyc/dI5b8T5hshtkjS+E42TnysNCUPdjciGhY=
+ golang.org/x/sys v0.6.0/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=
+ golang.org/x/sys v0.30.0 h1:QjkSwP/36a20jFYWkSue1YwXzLmsV5Gfq7Eiy72C1uc=
+ golang.org/x/sys v0.30.0/go.mod h1:/VUhepiaJMQUp4+oa/7Zr1D23ma6VTLIYjOOTFZPUcA=
 diff --git a/internal/action/bufpane.go b/internal/action/bufpane.go
 index 9e6237e..e8984d9 100644
 --- a/internal/action/bufpane.go
@@ -2527,6 +2590,968 @@ index 58347f2..0123415 100644
 -	return pkg
 +	return nil
  }
+diff --git a/runtime/plugins/autoclose/autoclose.lua b/runtime/plugins/autoclose/autoclose.lua
+deleted file mode 100644
+index 4090395..0000000
+--- a/runtime/plugins/autoclose/autoclose.lua
++++ /dev/null
+@@ -1,74 +0,0 @@
+-VERSION = "1.0.0"
+-
+-local uutil = import("micro/util")
+-local autoclosePairs = {"\"\"", "''", "``", "()", "{}", "[]"}
+-local autoNewlinePairs = {"()", "{}", "[]"}
+-
+-function charAt(str, i)
+-    -- lua indexing is one off from go
+-    return uutil.RuneAt(str, i-1)
+-end
+-
+-function onRune(bp, r)
+-    for i = 1, #autoclosePairs do
+-        if r == charAt(autoclosePairs[i], 2) then
+-            local curLine = bp.Buf:Line(bp.Cursor.Y)
+-
+-            if charAt(curLine, bp.Cursor.X+1) == charAt(autoclosePairs[i], 2) then
+-                bp:Backspace()
+-                bp:CursorRight()
+-                break
+-            end
+-
+-            if bp.Cursor.X > 1 and (uutil.IsWordChar(charAt(curLine, bp.Cursor.X-1)) or charAt(curLine, bp.Cursor.X-1) == charAt(autoclosePairs[i], 1)) then
+-                break
+-            end
+-        end
+-        if r == charAt(autoclosePairs[i], 1) then
+-            local curLine = bp.Buf:Line(bp.Cursor.Y)
+-
+-            if bp.Cursor.X == uutil.CharacterCountInString(curLine) or not uutil.IsWordChar(charAt(curLine, bp.Cursor.X+1)) then
+-                -- the '-' here is to derefence the pointer to bp.Cursor.Loc which is automatically made
+-                -- when converting go structs to lua
+-                -- It needs to be dereferenced because the function expects a non pointer struct
+-                bp.Buf:Insert(-bp.Cursor.Loc, charAt(autoclosePairs[i], 2))
+-                bp:CursorLeft()
+-                break
+-            end
+-        end
+-    end
+-    return true
+-end
+-
+-function preInsertNewline(bp)
+-    local curLine = bp.Buf:Line(bp.Cursor.Y)
+-    local curRune = charAt(curLine, bp.Cursor.X)
+-    local nextRune = charAt(curLine, bp.Cursor.X+1)
+-    local ws = uutil.GetLeadingWhitespace(curLine)
+-
+-    for i = 1, #autoNewlinePairs do
+-        if curRune == charAt(autoNewlinePairs[i], 1) then
+-            if nextRune == charAt(autoNewlinePairs[i], 2) then
+-                bp.Buf:Insert(-bp.Cursor.Loc, "\n" .. ws)
+-                bp:StartOfLine()
+-                bp:CursorLeft()
+-                bp:InsertNewline()
+-                bp:InsertTab()
+-                return false
+-            end
+-        end
+-    end
+-
+-    return true
+-end
+-
+-function preBackspace(bp)
+-    for i = 1, #autoclosePairs do
+-        local curLine = bp.Buf:Line(bp.Cursor.Y)
+-        if charAt(curLine, bp.Cursor.X+1) == charAt(autoclosePairs[i], 2) and charAt(curLine, bp.Cursor.X) == charAt(autoclosePairs[i], 1) then
+-            bp:Delete()
+-        end
+-    end
+-
+-    return true
+-end
+diff --git a/runtime/plugins/comment/comment.lua b/runtime/plugins/comment/comment.lua
+deleted file mode 100644
+index 9380ebc..0000000
+--- a/runtime/plugins/comment/comment.lua
++++ /dev/null
+@@ -1,223 +0,0 @@
+-VERSION = "1.0.0"
+-
+-local util = import("micro/util")
+-local config = import("micro/config")
+-local buffer = import("micro/buffer")
+-local micro = import("micro")
+-
+-local ft = {}
+-
+-ft["apacheconf"] = "# %s"
+-ft["batch"] = ":: %s"
+-ft["c"] = "// %s"
+-ft["c++"] = "// %s"
+-ft["cmake"] = "# %s"
+-ft["conf"] = "# %s"
+-ft["crystal"] = "# %s"
+-ft["csharp"] = "// %s"
+-ft["css"] = "/* %s */"
+-ft["d"] = "// %s"
+-ft["dart"] = "// %s"
+-ft["dockerfile"] = "# %s"
+-ft["elm"] = "-- %s"
+-ft["fish"] = "# %s"
+-ft["gdscript"] = "# %s"
+-ft["glsl"] = "// %s"
+-ft["go"] = "// %s"
+-ft["haskell"] = "-- %s"
+-ft["html"] = "<!-- %s -->"
+-ft["ini"] = "; %s"
+-ft["java"] = "// %s"
+-ft["javascript"] = "// %s"
+-ft["jinja2"] = "{# %s #}"
+-ft["json"] = "// %s"
+-ft["julia"] = "# %s"
+-ft["kotlin"] = "// %s"
+-ft["lua"] = "-- %s"
+-ft["markdown"] = "<!-- %s -->"
+-ft["nginx"] = "# %s"
+-ft["nim"] = "# %s"
+-ft["objective-c"] = "// %s"
+-ft["ocaml"] = "(* %s *)"
+-ft["pascal"] = "{ %s }"
+-ft["perl"] = "# %s"
+-ft["php"] = "// %s"
+-ft["pony"] = "// %s"
+-ft["powershell"] = "# %s"
+-ft["proto"] = "// %s"
+-ft["python"] = "# %s"
+-ft["python3"] = "# %s"
+-ft["ruby"] = "# %s"
+-ft["rust"] = "// %s"
+-ft["scala"] = "// %s"
+-ft["shell"] = "# %s"
+-ft["sql"] = "-- %s"
+-ft["swift"] = "// %s"
+-ft["tex"] = "% %s"
+-ft["toml"] = "# %s"
+-ft["twig"] = "{# %s #}"
+-ft["typescript"] = "// %s"
+-ft["v"] = "// %s"
+-ft["xml"] = "<!-- %s -->"
+-ft["yaml"] = "# %s"
+-ft["zig"] = "// %s"
+-ft["zscript"] = "// %s"
+-ft["zsh"] = "# %s"
+-
+-function updateCommentType(buf)
+-    -- NOTE: Using DoSetOptionNative to avoid LocalSettings[option] = true
+-    -- so that "comment.type" can be reset by a "filetype" change to default.
+-    if (buf.Settings["comment.type"] == "") then
+-        -- NOTE: This won't get triggered if a filetype is change via `setlocal filetype`
+-        -- since it is not registered with `RegisterGlobalOption()``
+-        if buf.Settings["commenttype"] ~= nil then
+-            buf:DoSetOptionNative("comment.type", buf.Settings["commenttype"])
+-        else
+-            if (ft[buf.Settings["filetype"]] ~= nil) then
+-                buf:DoSetOptionNative("comment.type", ft[buf.Settings["filetype"]])
+-            else
+-                buf:DoSetOptionNative("comment.type", "# %s")
+-            end
+-        end
+-    end
+-end
+-
+-function isCommented(bp, lineN, commentRegex)
+-    local line = bp.Buf:Line(lineN)
+-    local regex = commentRegex:gsub("%s+", "%s*")
+-    if string.match(line, regex) then
+-        return true
+-    end
+-    return false
+-end
+-
+-function commentLine(bp, lineN, indentLen)
+-    updateCommentType(bp.Buf)
+-
+-    local line = bp.Buf:Line(lineN)
+-    local commentType = bp.Buf.Settings["comment.type"]
+-    local sel = -bp.Cursor.CurSelection
+-    local curpos = -bp.Cursor.Loc
+-    local index = string.find(commentType, "%%s") - 1
+-    local indent = string.sub(line, 1, indentLen)
+-    local trimmedLine = string.sub(line, indentLen + 1)
+-    trimmedLine = trimmedLine:gsub("%%", "%%%%")
+-    local commentedLine = commentType:gsub("%%s", trimmedLine)
+-    bp.Buf:Replace(buffer.Loc(0, lineN), buffer.Loc(#line, lineN), indent .. commentedLine)
+-    if bp.Cursor:HasSelection() then
+-        bp.Cursor.CurSelection[1].Y = sel[1].Y
+-        bp.Cursor.CurSelection[2].Y = sel[2].Y
+-        bp.Cursor.CurSelection[1].X = sel[1].X
+-        bp.Cursor.CurSelection[2].X = sel[2].X
+-    else
+-        bp.Cursor.X = curpos.X + index
+-        bp.Cursor.Y = curpos.Y
+-    end
+-    bp.Cursor:Relocate()
+-    bp.Cursor:StoreVisualX()
+-end
+-
+-function uncommentLine(bp, lineN, commentRegex)
+-    updateCommentType(bp.Buf)
+-
+-    local line = bp.Buf:Line(lineN)
+-    local commentType = bp.Buf.Settings["comment.type"]
+-    local sel = -bp.Cursor.CurSelection
+-    local curpos = -bp.Cursor.Loc
+-    local index = string.find(commentType, "%%s") - 1
+-    if not string.match(line, commentRegex) then
+-        commentRegex = commentRegex:gsub("%s+", "%s*")
+-    end
+-    if string.match(line, commentRegex) then
+-        uncommentedLine = string.match(line, commentRegex)
+-        bp.Buf:Replace(buffer.Loc(0, lineN), buffer.Loc(#line, lineN), util.GetLeadingWhitespace(line) .. uncommentedLine)
+-        if bp.Cursor:HasSelection() then
+-            bp.Cursor.CurSelection[1].Y = sel[1].Y
+-            bp.Cursor.CurSelection[2].Y = sel[2].Y
+-            bp.Cursor.CurSelection[1].X = sel[1].X
+-            bp.Cursor.CurSelection[2].X = sel[2].X
+-        else
+-            bp.Cursor.X = curpos.X - index
+-            bp.Cursor.Y = curpos.Y
+-        end
+-    end
+-    bp.Cursor:Relocate()
+-    bp.Cursor:StoreVisualX()
+-end
+-
+-function toggleCommentLine(bp, lineN, commentRegex)
+-    if isCommented(bp, lineN, commentRegex) then
+-        uncommentLine(bp, lineN, commentRegex)
+-    else
+-        commentLine(bp, lineN, #util.GetLeadingWhitespace(bp.Buf:Line(lineN)))
+-    end
+-end
+-
+-function toggleCommentSelection(bp, startLine, endLine, commentRegex)
+-    local allComments = true
+-    for line = startLine, endLine do
+-        if not isCommented(bp, line, commentRegex) then
+-            allComments = false
+-            break
+-        end
+-    end
+-
+-    -- NOTE: we assume that the indentation is either tabs only or spaces only
+-    local indentMin = -1
+-    if not allComments then
+-        for line = startLine, endLine do
+-            local indentLen = #util.GetLeadingWhitespace(bp.Buf:Line(line))
+-            if indentMin == -1 or indentLen < indentMin then
+-                indentMin = indentLen
+-            end
+-        end
+-    end
+-
+-    for line = startLine, endLine do
+-        if allComments then
+-            uncommentLine(bp, line, commentRegex)
+-        else
+-            commentLine(bp, line, indentMin)
+-        end
+-    end
+-end
+-
+-function comment(bp, args)
+-    updateCommentType(bp.Buf)
+-
+-    local commentType = bp.Buf.Settings["comment.type"]
+-    local commentRegex = "^%s*" .. commentType:gsub("%%","%%%%"):gsub("%$","%$"):gsub("%)","%)"):gsub("%(","%("):gsub("%?","%?"):gsub("%*", "%*"):gsub("%-", "%-"):gsub("%.", "%."):gsub("%+", "%+"):gsub("%]", "%]"):gsub("%[", "%["):gsub("%%%%s", "(.*)")
+-
+-    if bp.Cursor:HasSelection() then
+-        if bp.Cursor.CurSelection[1]:GreaterThan(-bp.Cursor.CurSelection[2]) then
+-            local endLine = bp.Cursor.CurSelection[1].Y
+-            if bp.Cursor.CurSelection[1].X == 0 then
+-                endLine = endLine - 1
+-            end
+-            toggleCommentSelection(bp, bp.Cursor.CurSelection[2].Y, endLine, commentRegex)
+-        else
+-            local endLine = bp.Cursor.CurSelection[2].Y
+-            if bp.Cursor.CurSelection[2].X == 0 then
+-                endLine = endLine - 1
+-            end
+-            toggleCommentSelection(bp, bp.Cursor.CurSelection[1].Y, endLine, commentRegex)
+-        end
+-    else
+-        toggleCommentLine(bp, bp.Cursor.Y, commentRegex)
+-    end
+-end
+-
+-function string.starts(String,Start)
+-    return string.sub(String,1,string.len(Start))==Start
+-end
+-
+-function preinit()
+-    config.RegisterCommonOption("comment", "type", "")
+-end
+-
+-function init()
+-    config.MakeCommand("comment", comment, config.NoComplete)
+-    config.TryBindKey("Alt-/", "lua:comment.comment", false)
+-    config.TryBindKey("CtrlUnderscore", "lua:comment.comment", false)
+-    config.AddRuntimeFile("comment", config.RTHelp, "help/comment.md")
+-end
+diff --git a/runtime/plugins/comment/help/comment.md b/runtime/plugins/comment/help/comment.md
+deleted file mode 100644
+index 01e5773..0000000
+--- a/runtime/plugins/comment/help/comment.md
++++ /dev/null
+@@ -1,102 +0,0 @@
+-# Comment Plugin
+-
+-The comment plugin provides auto commenting/uncommenting.
+-The default binding to comment/uncomment a line is `Alt-/`
+-and `CtrlUnderscore`, which is equivalent in most terminals
+-to `Ctrl-/`. You can easily modify that in your `bindings.json`
+-file:
+-
+-```jsonc
+-{
+-    "Alt-g": "lua:comment.comment"
+-}
+-```
+-
+-You can also execute a command which will do the same thing as
+-the binding:
+-
+-```
+-> comment
+-```
+-
+-If you have a selection, the plugin will comment all the lines
+-selected.
+-
+-The comment type will be auto detected based on the filetype,
+-but it is only available for certain filetypes:
+-
+-* apacheconf: `# %s`
+-* bat: `:: %s`
+-* c: `// %s`
+-* c++: `// %s`
+-* cmake: `# %s`
+-* conf: `# %s`
+-* crystal: `# %s`
+-* css: `/* %s */`
+-* d: `// %s`
+-* dart: `// %s`
+-* dockerfile: `# %s`
+-* elm: `-- %s`
+-* fish: `# %s`
+-* gdscript: `# %s`
+-* glsl: `// %s`
+-* go: `// %s`
+-* haskell: `-- %s`
+-* html: `<!-- %s -->`
+-* ini: `; %s`
+-* java: `// %s`
+-* javascript: `// %s`
+-* jinja2: `{# %s #}`
+-* json: `// %s`
+-* julia: `# %s`
+-* kotlin: `// %s`
+-* lua: `-- %s`
+-* markdown: `<!-- %s -->`
+-* nginx: `# %s`
+-* nim: `# %s`
+-* objective-c: `// %s`
+-* pascal: `{ %s }`
+-* perl: `# %s`
+-* php: `// %s`
+-* pony: `// %s`
+-* powershell: `# %s`
+-* proto: `// %s`
+-* python: `# %s`
+-* python3: `# %s`
+-* ruby: `# %s`
+-* rust: `// %s`
+-* scala: `// %s`
+-* shell: `# %s`
+-* sql: `-- %s`
+-* swift: `// %s`
+-* tex: `% %s`
+-* toml: `# %s`
+-* twig: `{# %s #}`
+-* v: `// %s`
+-* xml: `<!-- %s -->`
+-* yaml: `# %s`
+-* zig: `// %s`
+-* zscript: `// %s`
+-* zsh: `# %s`
+-
+-If your filetype is not available here, you can simply modify
+-the `comment.type` option:
+-
+-```
+-set comment.type "/* %s */"
+-```
+-
+-Or in your `settings.json`:
+-
+-```jsonc
+-{
+-    "*.c": {
+-        "comment.type": "/* %s */"
+-    }
+-}
+-```
+-
+-`commenttype` (without the dot) is the legacy option that is
+-superseded by `comment.type`. `commenttype` is still supported
+-but deprecated.
+-**Use `comment.type` instead.**
+diff --git a/runtime/plugins/diff/diff.lua b/runtime/plugins/diff/diff.lua
+deleted file mode 100644
+index 6963f16..0000000
+--- a/runtime/plugins/diff/diff.lua
++++ /dev/null
+@@ -1,20 +0,0 @@
+-VERSION = "1.0.0"
+-
+-local os = import("os")
+-local filepath = import("path/filepath")
+-local shell = import("micro/shell")
+-
+-function onBufferOpen(buf)
+-	if buf.Settings["diffgutter"] and (not buf.Type.Scratch) and (buf.Path ~= "") then
+-		-- check that file exists
+-		local _, err = os.Stat(buf.AbsPath)
+-		if err == nil then
+-			local dirName, fileName = filepath.Split(buf.AbsPath)
+-			local diffBase, err = shell.ExecCommand("git", "-C", dirName, "cat-file", "--filters", "HEAD:./" .. fileName)
+-			if err ~= nil then
+-				diffBase = buf:Bytes()
+-			end
+-			buf:SetDiffBase(diffBase)
+-		end
+-	end
+-end
+diff --git a/runtime/plugins/ftoptions/ftoptions.lua b/runtime/plugins/ftoptions/ftoptions.lua
+deleted file mode 100644
+index 03a824d..0000000
+--- a/runtime/plugins/ftoptions/ftoptions.lua
++++ /dev/null
+@@ -1,17 +0,0 @@
+-VERSION = "1.0.0"
+-
+-function onBufferOpen(b)
+-    local ft = b:FileType()
+-
+-    if ft == "go" or
+-    ft == "makefile" then
+-        b:SetOption("tabstospaces", "off")
+-    elseif ft == "fish" or
+-           ft == "python" or
+-           ft == "python2" or
+-           ft == "python3" or
+-           ft == "yaml" or
+-           ft == "nim" then
+-        b:SetOption("tabstospaces", "on")
+-    end
+-end
+diff --git a/runtime/plugins/linter/help/linter.md b/runtime/plugins/linter/help/linter.md
+deleted file mode 100644
+index da8d198..0000000
+--- a/runtime/plugins/linter/help/linter.md
++++ /dev/null
+@@ -1,90 +0,0 @@
+-# Linter
+-
+-The linter plugin runs a compiler or linter on your source code
+-and parses the resulting output so that the messages and line numbers
+-can be viewed from within micro. By default, the plugin supports the
+-following filetypes and linters:
+-
+-* **c**: gcc
+-* **c++**: g++
+-* **d**: dmd
+-* **d**: ldc2
+-* **d**: gdc
+-* **go**: go build
+-* **go**: go vet
+-* **haskell**: hlint
+-* **java**: javac
+-* **javascript**: jshint
+-* **javascript**: eslint
+-* **literate**: lit
+-* **lua**: luacheck
+-* **nim**: nim
+-* **nix**: nix-linter
+-* **objective-c**: clang
+-* **python**: flake8
+-* **python**: mypy
+-* **python**: pyflakes
+-* **python**: pylint
+-* **python**: ruff
+-* **rust**: cargo clippy
+-* **shell**: shfmt
+-* **shell**: shellcheck
+-* **swift**: swiftc (MacOS and Linux only)
+-* **yaml**: yamllint
+-
+-If the linter plugin is enabled and the file corresponds to one of
+-these filetypes, each time the buffer is saved, or when the `> lint`
+-command is executed, micro will run the corresponding utility in the
+-background and display the messages when it completes.
+-
+-The linter plugin also allows users to extend the supported filetypes.
+-From inside another micro plugin, the function `linter.makeLinter` can
+-be called to register a new filetype. Here is the spec for the `makeLinter`
+-function:
+-
+-`linter.makeLinter(name, filetype, cmd, args, errorformat, os, whitelist, domatch, loffset, coffset, callback)`
+-
+-* **name**: name of the linter
+-* **filetype**: filetype to check for to use linter
+-* **cmd**: main linter process that is executed
+-* **args**: arguments to pass to the linter process
+-    * use %f to refer to the current file name
+-    * use %d to refer to the current directory name
+-* **errorformat**: how to parse the linter/compiler process output
+-    %f: file, %l: line number, %m: error/warning message
+-* **os**: list of OSs this linter is supported or unsupported on
+-    optional param, default: {}
+-* **whitelist**: should the OS list be a blacklist (do not run the linter for these OSs)
+-           or a whitelist (only run the linter for these OSs)
+-    optional param, default: false (should blacklist)
+-* **domatch**: should the filetype be interpreted as a lua pattern to match with
+-         the actual filetype, or should the linter only activate on an exact match
+-    optional param, default: false (require exact match)
+-* **loffset**: line offset will be added to the line number returned by the linter
+-         useful if the linter returns 0-indexed lines
+-    optional param, default: 0
+-* **coffset**: column offset will be added to the col number returned by the linter
+-         useful if the linter returns 0-indexed columns
+-    optional param, default: 0
+-* **callback**: function to call before executing the linter, if it returns
+-          false the lint is canceled. The callback is passed the buf.
+-    optional param, default: nil
+-
+-Below is an example for including a linter for any filetype using
+-the `misspell` linter which checks for misspelled words in a file.
+-
+-```lua
+-function init()
+-    -- uses the default linter plugin
+-    -- matches any filetype
+-    linter.makeLinter("misspell", "", "misspell", {"%f"}, "%f:%l:%c: %m", {}, false, true)
+-end
+-```
+-
+-Here is an example for a more typical use-case, where the linter will only match one filetype (C in this case):
+-
+-```lua
+-function init()
+-    linter.makeLinter("gcc", "c", "gcc", {"-fsyntax-only", "-Wall", "-Wextra", "%f"}, "%f:%l:%c:.+: %m")
+-end
+-```
+diff --git a/runtime/plugins/linter/linter.lua b/runtime/plugins/linter/linter.lua
+deleted file mode 100644
+index 4abfd8c..0000000
+--- a/runtime/plugins/linter/linter.lua
++++ /dev/null
+@@ -1,214 +0,0 @@
+-VERSION = "1.0.0"
+-
+-local micro = import("micro")
+-local runtime = import("runtime")
+-local filepath = import("path/filepath")
+-local shell = import("micro/shell")
+-local buffer = import("micro/buffer")
+-local config = import("micro/config")
+-local util = import("micro/util")
+-local os = import("os")
+-
+-local linters = {}
+-
+--- creates a linter entry, call from within an initialization function, not
+--- directly at initial load time
+---
+--- name: name of the linter
+--- filetype: filetype to check for to use linter
+--- cmd: main linter process that is executed
+--- args: arguments to pass to the linter process
+---     use %f to refer to the current file name
+---     use %d to refer to the current directory name
+--- errorformat: how to parse the linter/compiler process output
+---     %f: file, %l: line number, %m: error/warning message
+--- os: list of OSs this linter is supported or unsupported on
+---     optional param, default: {}
+--- whitelist: should the OS list be a blacklist (do not run the linter for these OSs)
+---            or a whitelist (only run the linter for these OSs)
+---     optional param, default: false (should blacklist)
+--- domatch: should the filetype be interpreted as a lua pattern to match with
+---          the actual filetype, or should the linter only activate on an exact match
+---     optional param, default: false (require exact match)
+--- loffset: line offset will be added to the line number returned by the linter
+---          useful if the linter returns 0-indexed lines
+---     optional param, default: 0
+--- coffset: column offset will be added to the col number returned by the linter
+---          useful if the linter returns 0-indexed columns
+---     optional param, default: 0
+--- callback: function to call before executing the linter, if it returns
+---           false the lint is canceled. The callback is passed the buf.
+---     optional param, default: nil
+-function makeLinter(name, filetype, cmd, args, errorformat, os, whitelist, domatch, loffset, coffset, callback)
+-    if linters[name] == nil then
+-        linters[name] = {}
+-        linters[name].filetype = filetype
+-        linters[name].cmd = cmd
+-        linters[name].args = args
+-        linters[name].errorformat = errorformat
+-        linters[name].os = os or {}
+-        linters[name].whitelist = whitelist or false
+-        linters[name].domatch = domatch or false
+-        linters[name].loffset = loffset or 0
+-        linters[name].coffset = coffset or 0
+-        linters[name].callback = callback or nil
+-    end
+-end
+-
+-function removeLinter(name)
+-    linters[name] = nil
+-end
+-
+-function preinit()
+-    local devnull = "/dev/null"
+-    if runtime.GOOS == "windows" then
+-        devnull = "NUL"
+-    end
+-
+-    makeLinter("gcc", "c", "gcc", {"-fsyntax-only", "-Wall", "-Wextra", "%f"}, "%f:%l:%c:.+: %m")
+-    makeLinter("g++", "c++", "g++", {"-fsyntax-only","-Wall", "-Wextra", "%f"}, "%f:%l:%c:.+: %m")
+-    makeLinter("dmd", "d", "dmd", {"-color=off", "-o-", "-w", "-wi", "-c", "%f"}, "%f%(%l%):.+: %m")
+-    makeLinter("ldc2", "d", "ldc2", {"--o-", "--vcolumns", "-w", "-c", "%f"}, "%f%(%l,%c%):[^:]+: %m")
+-    makeLinter("gdc", "d", "gdc", {"-fsyntax-only","-Wall", "-Wextra", "%f"}, "%f:%l:%c:.+: %m")
+-    makeLinter("eslint", "javascript", "eslint", {"-f","compact","%f"}, "%f: line %l, col %c, %m")
+-    makeLinter("gobuild", "go", "go", {"build", "-o", devnull, "%d"}, "%f:%l:%c:? %m")
+-    makeLinter("govet", "go", "go", {"vet"}, "%f:%l:%c: %m")
+-    makeLinter("clippy", "rust", "cargo", {"clippy", "--message-format", "short"}, "%f:%l:%c: %m")
+-    makeLinter("hlint", "haskell", "hlint", {"%f"}, "%f:%(?%l[,:]%c%)?.-: %m")
+-    makeLinter("javac", "java", "javac", {"-d", "%d", "%f"}, "%f:%l: error: %m")
+-    makeLinter("jshint", "javascript", "jshint", {"%f"}, "%f: line %l,.+, %m")
+-    makeLinter("literate", "literate", "lit", {"-c", "%f"}, "%f:%l:%m", {}, false, true)
+-    makeLinter("luacheck", "lua", "luacheck", {"--no-color", "%f"}, "%f:%l:%c: %m")
+-    makeLinter("nim", "nim", "nim", {"check", "--listFullPaths", "--stdout", "--hints:off", "%f"}, "%f.%l, %c. %m")
+-    makeLinter("clang", "objective-c", "xcrun", {"clang", "-fsyntax-only", "-Wall", "-Wextra", "%f"}, "%f:%l:%c:.+: %m")
+-    makeLinter("pyflakes", "python", "pyflakes", {"%f"}, "%f:%l:.-:? %m")
+-    makeLinter("mypy", "python", "mypy", {"%f"}, "%f:%l: %m")
+-    makeLinter("pylint", "python", "pylint", {"--output-format=parseable", "--reports=no", "%f"}, "%f:%l: %m")
+-    makeLinter("ruff", "python", "ruff", {"check", "--output-format=concise", "%f"}, "%f:%l:%c: %m")
+-    makeLinter("flake8", "python", "flake8", {"%f"}, "%f:%l:%c: %m")
+-    makeLinter("shfmt", "shell", "shfmt", {"%f"}, "%f:%l:%c: %m")
+-    makeLinter("shellcheck", "shell", "shellcheck", {"-f", "gcc", "%f"}, "%f:%l:%c:.+: %m")
+-    makeLinter("swiftc", "swift", "xcrun", {"swiftc", "%f"}, "%f:%l:%c:.+: %m", {"darwin"}, true)
+-    makeLinter("swiftc-linux", "swift", "swiftc", {"%f"}, "%f:%l:%c:.+: %m", {"linux"}, true)
+-    makeLinter("yaml", "yaml", "yamllint", {"--format", "parsable", "%f"}, "%f:%l:%c:.+ %m")
+-    makeLinter("nix-linter", "nix", "nix-linter", {"%f"}, "%m at %f:%l:%c", {"linux"}, true)
+-
+-    config.MakeCommand("lint", function(bp, args)
+-        bp:Save()
+-        runLinter(bp.Buf)
+-    end, config.NoComplete)
+-
+-    config.AddRuntimeFile("linter", config.RTHelp, "help/linter.md")
+-end
+-
+-function contains(list, element)
+-    for k, v in pairs(list) do
+-        if v == element then
+-            return true
+-        end
+-    end
+-    return false
+-end
+-
+-function checkFtMatch(ft, v)
+-    local ftmatch = ft == v.filetype
+-    if v.domatch then
+-        ftmatch = string.match(ft, v.filetype)
+-    end
+-
+-    local hasOS = contains(v.os, runtime.GOOS)
+-    if not hasOS and v.whitelist then
+-        ftmatch = false
+-    end
+-    if hasOS and not v.whitelist then
+-        ftmatch = false
+-    end
+-    return ftmatch
+-end
+-
+-function runLinter(buf)
+-    local ft = buf:FileType()
+-    local file = buf.Path
+-    local dir = "." .. util.RuneStr(os.PathSeparator) .. filepath.Dir(file)
+-
+-    for k, v in pairs(linters) do
+-        if checkFtMatch(ft, v) then
+-            local args = {}
+-            for k, arg in pairs(v.args) do
+-                args[k] = arg:gsub("%%f", file):gsub("%%d", dir)
+-            end
+-            lint(buf, k, v.cmd, args, v.errorformat, v.loffset, v.coffset, v.callback)
+-        end
+-    end
+-end
+-
+-function onSave(bp)
+-    runLinter(bp.Buf)
+-    return true
+-end
+-
+-function onBufferOptionChanged(buf, option, old, new)
+-    if option == "filetype" then
+-        if old ~= new then
+-            for k, v in pairs(linters) do
+-                if checkFtMatch(old, v) then
+-                    buf:ClearMessages(k)
+-                end
+-            end
+-        end
+-    end
+-    return true
+-end
+-
+-function lint(buf, linter, cmd, args, errorformat, loff, coff, callback)
+-    buf:ClearMessages(linter)
+-
+-    if callback ~= nil then
+-        if not callback(buf) then
+-            return
+-        end
+-    end
+-
+-    shell.JobSpawn(cmd, args, nil, nil, onExit, buf, linter, errorformat, loff, coff)
+-end
+-
+-function onExit(output, args)
+-    local buf, linter, errorformat, loff, coff = args[1], args[2], args[3], args[4], args[5]
+-    local lines = split(output, "\n")
+-
+-    local regex = errorformat:gsub("%%f", "(..-)"):gsub("%%l", "(%d+)"):gsub("%%c", "(%d+)"):gsub("%%m", "(.+)")
+-    for _,line in ipairs(lines) do
+-        -- Trim whitespace
+-        line = line:match("^%s*(.+)%s*$")
+-        if string.find(line, regex) then
+-            local file, line, col, msg = string.match(line, regex)
+-            local hascol = true
+-            if not string.find(errorformat, "%%c") then
+-                hascol = false
+-                msg = col
+-            elseif col == nil then
+-                hascol = false
+-            end
+-            if filepath.Base(buf.Path) == filepath.Base(file) then
+-                local bmsg = nil
+-                if hascol then
+-                    local mstart = buffer.Loc(tonumber(col-1+coff), tonumber(line-1+loff))
+-                    local mend = buffer.Loc(tonumber(col+coff), tonumber(line-1+loff))
+-                    bmsg = buffer.NewMessage(linter, msg, mstart, mend, buffer.MTError)
+-                else
+-                    bmsg = buffer.NewMessageAtLine(linter, msg, tonumber(line+loff), buffer.MTError)
+-                end
+-                buf:AddMessage(bmsg)
+-            end
+-        end
+-    end
+-end
+-
+-function split(str, sep)
+-    local result = {}
+-    local regex = ("([^%s]+)"):format(sep)
+-    for each in str:gmatch(regex) do
+-        table.insert(result, each)
+-    end
+-    return result
+-end
+diff --git a/runtime/plugins/literate/README.md b/runtime/plugins/literate/README.md
+deleted file mode 100644
+index 771971a..0000000
+--- a/runtime/plugins/literate/README.md
++++ /dev/null
+@@ -1,5 +0,0 @@
+-# Literate Micro
+-
+-Support for reading `.lit` files from [zyedidia/Literate](https://github.com/zyedidia/Literate).
+-
+-This plugin will automatically detect the filetype and highlight the correct language inside the code blocks.
+diff --git a/runtime/plugins/literate/literate.lua b/runtime/plugins/literate/literate.lua
+deleted file mode 100644
+index 1d9419b..0000000
+--- a/runtime/plugins/literate/literate.lua
++++ /dev/null
+@@ -1,55 +0,0 @@
+-VERSION = "1.0.0"
+-
+-local config = import("micro/config")
+-
+-function startswith(str, start)
+-   return string.sub(str,1,string.len(start))==start
+-end
+-
+-function endswith(str, endStr)
+-   return endStr=='' or string.sub(str,-string.len(endStr))==endStr
+-end
+-
+-function split(string, sep)
+-    local sep, fields = sep or ":", {}
+-    local pattern = string.format("([^%s]+)", sep)
+-    string:gsub(pattern, function(c) fields[#fields+1] = c end)
+-    return fields
+-end
+-
+-function onBufferOpen(buf)
+-    if not endswith(buf.Path, ".lit") then
+-        return
+-    end
+-
+-    local codetype = "unknown"
+-    for i=1,buf:LinesNum() do
+-        local line = buf:Line(i-1)
+-        if startswith(line, "@code_type") then
+-            codetype = split(line, " ")[2]
+-            break
+-        end
+-    end
+-
+-    local syntaxFile = ""
+-    syntaxFile = syntaxFile .. "filetype: literate-" .. codetype .. "\n"
+-    syntaxFile = syntaxFile .. "detect:\n"
+-    syntaxFile = syntaxFile .. "    filename: \"\\\\.lit$\"\n"
+-    syntaxFile = syntaxFile .. "rules:\n"
+-    syntaxFile = syntaxFile .. "    - include: \"markdown\"\n"
+-    syntaxFile = syntaxFile .. "    - special: \"^(@s|@title|@code_type|@comment_type|@include|@change|@change_end)\"\n"
+-    syntaxFile = syntaxFile .. "    - special: \"(@add_css|@overwrite_css|@colorscheme|@compiler|@error_format|@book)\"\n"
+-    syntaxFile = syntaxFile .. "    - default:\n"
+-    syntaxFile = syntaxFile .. "        start: \"---.*$\"\n"
+-    syntaxFile = syntaxFile .. "        end: \"---$\"\n"
+-    syntaxFile = syntaxFile .. "        limit-group: \"identifier\"\n"
+-    syntaxFile = syntaxFile .. "        rules:\n"
+-    syntaxFile = syntaxFile .. "            - special:\n"
+-    syntaxFile = syntaxFile .. "                start: \"@\\\\{\"\n"
+-    syntaxFile = syntaxFile .. "                end: \"\\\\}\"\n"
+-    syntaxFile = syntaxFile .. "            - include: " .. codetype .. "\n"
+-
+-    config.AddRuntimeFileFromMemory(config.RTSyntax, "literate.yaml", syntaxFile)
+-    config.Reload()
+-    buf:UpdateRules()
+-end
+diff --git a/runtime/plugins/status/help/status.md b/runtime/plugins/status/help/status.md
+deleted file mode 100644
+index d500f3e..0000000
+--- a/runtime/plugins/status/help/status.md
++++ /dev/null
+@@ -1,21 +0,0 @@
+-# Status
+-
+-The status plugin provides some functions for modifying the status line.
+-
+-Using the `statusformatl` and `statusformatr` options, the exact contents
+-of the status line can be modified. Please see the documentation for
+-those options (`> help options`) for more information.
+-
+-This plugin provides functions that can be used in the status line format:
+-
+-* `status.branch`: returns the name of the current git branch in the repository
+-   where the file is located.
+-* `status.hash`: returns the hash of the current git commit in the repository
+-   where the file is located.
+-* `status.paste`: returns "" if the paste option is disabled and "PASTE"
+-   if it is enabled.
+-* `status.lines`: returns the number of lines in the buffer.
+-* `status.vcol`: returns the visual column number of the cursor.
+-* `status.bytes`: returns the number of bytes in the current buffer.
+-* `status.size`: returns the size of the current buffer in a human-readable
+-   format.
+diff --git a/runtime/plugins/status/status.lua b/runtime/plugins/status/status.lua
+deleted file mode 100644
+index d7d4e85..0000000
+--- a/runtime/plugins/status/status.lua
++++ /dev/null
+@@ -1,62 +0,0 @@
+-VERSION = "1.0.0"
+-
+-local micro = import("micro")
+-local buffer = import("micro/buffer")
+-local config = import("micro/config")
+-local shell = import("micro/shell")
+-local filepath = import("filepath")
+-local humanize = import("humanize")
+-local strings = import("strings")
+-
+-function init()
+-    micro.SetStatusInfoFn("status.branch")
+-    micro.SetStatusInfoFn("status.hash")
+-    micro.SetStatusInfoFn("status.paste")
+-    micro.SetStatusInfoFn("status.vcol")
+-    micro.SetStatusInfoFn("status.lines")
+-    micro.SetStatusInfoFn("status.bytes")
+-    micro.SetStatusInfoFn("status.size")
+-    config.AddRuntimeFile("status", config.RTHelp, "help/status.md")
+-end
+-
+-function lines(b)
+-    return tostring(b:LinesNum())
+-end
+-
+-function vcol(b)
+-    return tostring(b:GetActiveCursor():GetVisualX(false))
+-end
+-
+-function bytes(b)
+-    return tostring(b:Size())
+-end
+-
+-function size(b)
+-    return humanize.Bytes(b:Size())
+-end
+-
+-local function parseRevision(b, opt)
+-    if b.Type.Kind ~= buffer.BTInfo then
+-        local dir = filepath.Dir(b.Path)
+-        local str, err = shell.ExecCommand("git", "-C", dir, "rev-parse", opt, "HEAD")
+-        if err == nil then
+-            return strings.TrimSpace(str)
+-        end
+-    end
+-    return ""
+-end
+-
+-function branch(b)
+-    return parseRevision(b, "--abbrev-ref")
+-end
+-
+-function hash(b)
+-    return parseRevision(b, "--short")
+-end
+-
+-function paste(b)
+-    if config.GetGlobalOption("paste") then
+-        return "PASTE "
+-    end
+-    return ""
+-end
+diff --git a/runtime/runtime.go b/runtime/runtime.go
+index fe6f914..f435602 100644
+--- a/runtime/runtime.go
++++ b/runtime/runtime.go
+@@ -8,7 +8,7 @@ import (
+ 
+ //go:generate go run syntax/make_headers.go syntax
+ 
+-//go:embed colorschemes help plugins syntax
++//go:embed colorschemes help syntax
+ var runtime embed.FS
+ 
+ func fixPath(name string) string {
 
 ```
 
