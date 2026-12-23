@@ -1,0 +1,42 @@
+diff --git a/internal/buffer/buffer.go b/internal/buffer/buffer.go
+index f033ca2..3cdbfe1 100644
+--- a/internal/buffer/buffer.go
++++ b/internal/buffer/buffer.go
+@@ -480,10 +480,7 @@ func NewBuffer(r io.Reader, size int64, path string, btype BufType, cmd Command)
+ 	}
+ 
+ 	if !b.Settings["fastdirty"].(bool) && !found {
+-		if size > LargeFileThreshold {
+-			// If the file is larger than LargeFileThreshold fastdirty needs to be on
+-			b.Settings["fastdirty"] = true
+-		} else if !hasBackup {
++		if !hasBackup {
+ 			// since applying a backup does not save the applied backup to disk, we should
+ 			// not calculate the original hash based on the backup data
+ 			b.calcHash(&b.origHash)
+@@ -624,11 +621,7 @@ func (b *Buffer) ReOpen() error {
+ 
+ 	err = b.UpdateModTime()
+ 	if !b.Settings["fastdirty"].(bool) {
+-		if len(data) > LargeFileThreshold {
+-			b.Settings["fastdirty"] = true
+-		} else {
+-			b.calcHash(&b.origHash)
+-		}
++		b.calcHash(&b.origHash)
+ 	}
+ 	b.isModified = false
+ 	b.RelocateCursors()
+diff --git a/internal/buffer/save.go b/internal/buffer/save.go
+index 7063e6f..fec5b3b 100644
+--- a/internal/buffer/save.go
++++ b/internal/buffer/save.go
+@@ -22,7 +22,7 @@ import (
+ 
+ // LargeFileThreshold is the number of bytes when fastdirty is forced
+ // because hashing is too slow
+-const LargeFileThreshold = 50000
++const LargeFileThreshold = 5000000
+ 
+ type wrappedFile struct {
+ 	writeCloser io.WriteCloser
