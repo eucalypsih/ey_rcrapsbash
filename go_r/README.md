@@ -1,5 +1,25 @@
 # 
 
+
+* Lepas dependensi dari `go.mod` & `go.sum` agar pustaka `gopher-lua` dan `gopher-luar` tidak ikut dikompilasi ke dalam biner:
+
+```bash
+go mod tidy
+
+```
+
+Untuk memastikan biner akhir tidak lagi menautkan pustaka `gopher-lua` dan `gopher-luar` sama sekali, pastikan Anda juga menjalankan:
+* Hapus aset plugin Lua bawaan di `runtime/plugins/` agar tidak di-*embed* oleh `make generate`:
+
+```bash
+rm -rf runtime/plugins/*
+```
+
+
+
+
+
+
 qa: 
 Apakah Anda ingin melihat kapan sebaiknya fungsi konstruktor di Go mengembalikan nilai struct (Theme) dibandingkan pointer (*Theme)?
 
