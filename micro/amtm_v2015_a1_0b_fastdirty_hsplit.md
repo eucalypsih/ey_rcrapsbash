@@ -1,9 +1,50 @@
 
 
-
-
-
 8ceb2874bc76c906977a4ad418cad8a061c018dd
+
+Untuk melakukan *shallow clone* (`--depth=1`) langsung pada commit SHA tertentu tanpa mengunduh seluruh riwayat repositori, gunakan kombinasi perintah `git init` + `git fetch --depth=1` karena opsi `--branch` pada `git clone` hanya menerima nama *branch* atau *tag*, bukan hash SHA.
+
+### Langkah-langkah Mengunduh Commit SHA Tertentu
+
+```bash
+mkdir micro && cd micro && sleep 0.5 && \
+git init -q && sleep 0.5 && \
+git remote add origin git@github.com:micro-editor/micro.git && sleep 0.5 && \
+git fetch -q --depth=1 origin 8ceb2874bc76c906977a4ad418cad8a061c018dd && sleep 0.5 && \
+git checkout -q FETCH_HEAD
+
+```
+
+*(Catatan: Jika Anda tidak memakai kunci SSH GitHub di Termux/terminal, ganti URL remote menjadi `https://github.com`).*
+
+---
+
+<br>
+
+---
+
+<br>
+
+---
+
+Jalankan perintah `git reset --hard` dan `git clean -fd` di dalam direktori `micro` untuk mengembalikan semua file persis ke keadaan awal commit `8ceb2874bc76c906977a4ad418cad8a061c018dd`.
+
+### Perintah Reset Penuh ke Keadaan Awal
+
+```bash
+git reset --hard FETCH_HEAD && git clean -fd
+```
+
+* `git reset --hard FETCH_HEAD` (atau `git reset --hard 8ceb2874bc76c906977a4ad418cad8a061c018dd`): Mengembalikan seluruh perubahan pada file yang dilacak Git ke posisi commit awal.
+* `git clean -fd`: Menghapus file baru (*untracked*) yang ikut dibuat oleh patch maupun file sisa (`.orig`, `.rej`) jika ada.
+
+*(Catatan kecil: pada perintah Anda sebelumnya, `patch -p1 remove_lua.patch` memerlukan tanda `<` menjadi `patch -p1 < remove_lua.patch`, atau gunakan `git apply remove_lua.patch` agar langsung terbaca tanpa `stdin`.)*
+
+Apakah setelah menjalankan `git reset --hard FETCH_HEAD && git clean -fd`, status repositori (`git status`) sudah kembali bersih?
+
+
+
+
 
 qs: 
 https://github.com/micro-editor/micro Apakah bisa langsung di source code dari repo micro, saat ctrl+z(undo) di mode hsplit /data/data/com.termux/files/home/main.sh + (3508,42) | ft:shell | unix | utf-8, tanda main.sh + masih muncul padahal belum ctrl+s(save) kalo mode normal tanda + itu tidak muncul
