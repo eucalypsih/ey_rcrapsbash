@@ -48,15 +48,15 @@ Anda bisa menambahkan satu opsi menu **`[x]` Ekspor / Sinkronisasi ke Folder Ker
         _line "=" 50 "$FG_CYAN"
         _p "Pilih mode arah sinkronisasi (1/2/b)"
         read -r arah_sync
-
+        
         [[ "$arah_sync" =~ ^[bB]$ ]] && continue 1
-
+        
         if [[ "$arah_sync" != "1" && "$arah_sync" != "2" ]]; then
           _an "Pilihan tidak valid."
           sleep 1
           continue 1
         fi
-
+        
         # Pilih folder target di dalam repositori ($rp)
         mapfile -t repo_dirs < <(
           {
@@ -64,7 +64,7 @@ Anda bisa menambahkan satu opsi menu **`[x]` Ekspor / Sinkronisasi ke Folder Ker
             find "$rp" -mindepth 1 -maxdepth 1 -type d ! -name '.git' -printf '%f\n' 2>/dev/null
           } | sort -u
         )
-
+        
         _line "-" 50 "$FG_CYAN"
         echo -e "${LIGHT_GRAY}Daftar folder proyek di repositori ini:${NC}"
         for idx_d in "${!repo_dirs[@]}"; do
@@ -74,7 +74,7 @@ Anda bisa menambahkan satu opsi menu **`[x]` Ekspor / Sinkronisasi ke Folder Ker
         _line "-" 50 "$FG_CYAN"
         _p "Pilih nomor folder di repo, atau [n]"
         read -r pilih_sub
-
+        
         sub_name=""
         if [[ "$pilih_sub" =~ ^[nN]$ ]]; then
           _p "Masukkan nama folder di repo (Misal: micro)"
@@ -83,34 +83,34 @@ Anda bisa menambahkan satu opsi menu **`[x]` Ekspor / Sinkronisasi ke Folder Ker
         elif [[ "$pilih_sub" =~ ^[0-9]+$ ]] && [ "$pilih_sub" -ge 1 ] && [ "$pilih_sub" -le "${#repo_dirs[@]}" ]; then
           sub_name="${repo_dirs[$((pilih_sub - 1))]}"
         fi
-
+        
         if [ -z "$sub_name" ]; then
           _e "Nama folder tidak valid!"
           sleep 1.2
           continue 1
         fi
-
+        
         default_ext="${HOME}/${sub_name}"
         _p "Jalur folder luar (Enter = ${default_ext})"
         read -r input_ext_dir
         ext_dir="${input_ext_dir:-$default_ext}"
         ext_dir="${ext_dir/#\~/$HOME}"
-
+        
         if [ "$arah_sync" == "1" ]; then
           # --- ARAH 1: REPO -> FOLDER LUAR ($HOME/...) ---
           _ic "Mengekspor '/${sub_name}' ke '${ext_dir}' (dari HEAD + lokal)..."
           mkdir -p "$ext_dir"
-
+          
           # 1. Ekstrak seluruh isi folder dari objek biner HEAD (tanpa mengotori disk $rp)
           if git -C "$rp" cat-file -e "HEAD:${sub_name}" 2>/dev/null; then
             git -C "$rp" archive "HEAD:${sub_name}" | tar -x -C "$ext_dir"
           fi
-
+          
           # 2. Timpa dengan file fisik lokal jika sedang diedit di disk $rp
           if [ -d "${rp}/${sub_name}" ]; then
             cp -af "${rp}/${sub_name}/." "$ext_dir/"
           fi
-
+          
           _o "Berhasil diekspor ke: ${ext_dir}"
           _ic "Anda bisa langsung membuka & mem-build proyek di '${ext_dir}'!"
           _pp
@@ -121,21 +121,21 @@ Anda bisa menambahkan satu opsi menu **`[x]` Ekspor / Sinkronisasi ke Folder Ker
             sleep 1.5
             continue 1
           fi
-
+          
           _pd "Tarik isi '${ext_dir}' masuk ke '${rp}/${sub_name}'?"
           read -r konf_tarik
           if [[ "$konf_tarik" =~ ^[yY]$ ]]; then
             _ic "Menyalin berkas ke '${rp}/${sub_name}' (mengabaikan .git nested)..."
             mkdir -p "${rp}/${sub_name}"
-
+            
             # Salin seluruh isi kecuali folder .git milik sub-proyek luar
             tar --exclude='.git' -cf - -C "$ext_dir" . | tar -xf - -C "${rp}/${sub_name}"
-
+            
             # Daftarkan ke virtual_manifest_file agar langsung berstatus [ sudah aktif ]
             if ! grep -qx "$sub_name" "$virtual_manifest_file" 2>/dev/null; then
               echo "$sub_name" >> "$virtual_manifest_file"
             fi
-
+            
             _refresh_targets "$rp"
             _o "Berhasil ditarik ke '/${sub_name}'! Gunakan [c] atau [q] untuk merekam commit."
             sleep 1.5
@@ -143,6 +143,8 @@ Anda bisa menambahkan satu opsi menu **`[x]` Ekspor / Sinkronisasi ke Folder Ker
         fi
         continue 1
         ;;
+        
+        
 
 ```
 
