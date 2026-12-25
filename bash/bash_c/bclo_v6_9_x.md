@@ -320,6 +320,51 @@ Setelah cabang menjadi kosong total, Anda tinggal masuk ke `[x]` → *(Tarik Mas
 
 Apakah Anda ingin menerapkan pembaruan **Branch Kosong Total (Orphan)** tersebut ke `main.sh` sekarang?
 
+---
+
+
+
+---
+
+
+
+---
+
+qs: 
+==================================================
+          SISTEM SELEKSI SPARSE-CHECKOUT
+==================================================
+Daftar folder otomatis dari Remote:
+Repositori   : ey_rcrapsbash | Branch: micro-v2015-8ceb2874bc76c906977a4ad418cad8a061c018dd
+Status Indeks: [Mode: Indeks Biner]
+Penyimpanan  : 723K Total (.git: 697K)
+Berkas Aktif : 1 Lokal / 0 Virtual (0-Byte)
+--------------------------------------------------
+ [1] / (Direktori Utama / Root)
+ [2] /bash         [ sudah aktif ] (1 File: +338 -0)
+      └─ /bash/bash_c/bclo_v6_9_x.md [Baru/A] (+338 -0)
+--------------------------------------------------
+ [a] Aktifkan File Massal (Unduh ke Lokal Ready)
+ [e] Edit File Lokal Ready (Buka di Micro)
+ [n] Buat File Baru di Folder Aktif
+ [c] Commit File Lokal Satuan (Plumbing 0-Byte Interaktif)
+ [p] Push Bertahap / Pilih Urutan (Pilih Commit Lebih Dulu)
+ [d] Hapus File atau Sub-Folder (Git RM)
+ [v] Pindah Branch Virtual Instan (symbolic-ref)
+ [g] Rampungkan Cache .git (Prune & Repack Ramping)
+ [s] Injeksi Submodule Virtual 0-Byte (Objek Commit)
+ [i] Injeksi File 0-Byte dari Branch Lain (cacheinfo)
+ [x] Ekspor / Sinkron ke Folder Kerja Luar ($HOME/...)
+ [q] Keluar & Terapkan Perubahan (Checkout)
+ [b] Kembali ke Menu Pilih Repositori Utama
+==================================================
+[~] Masukkan pilihan Anda:
+
+saat membuat branch baru yang ada di branch main ` [2] /bash         [ sudah aktif ] (Sinkron)` ngikut di ke branch baru `micro-v2015-8ceb2874bc76c906977a4ad418cad8a061c018dd`
+
+---
+
+
 
 
 - `main.sh`
