@@ -134,6 +134,7 @@ TARGETS=(
   "internal/buffer/eventhandler.go|ib_eventhandler_go"
   "internal/buffer/settings.go|ib_settings_go"
   ".gitignore|dot_gitignore"
+  ".github/workflows/test.yaml|dot_gw_test_yaml"
   "internal/buffer/save.go|ib_save_go"
   "internal/util/util.go|iu_util_go"
 )
