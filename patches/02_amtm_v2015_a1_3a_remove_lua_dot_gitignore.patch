@@ -1,0 +1,10 @@
+diff --git a/.gitignore b/.gitignore
+index 5605db8..44ea12d 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -18,3 +18,5 @@ tools/build-date
+ tools/info-plist
+ tools/vscode-tests/
+ *.hdr
++export_patches.sh
++patches/

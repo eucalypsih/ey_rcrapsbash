@@ -5,17 +5,13 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
-	"strings"
 
-	luar "layeh.com/gopher-luar"
 
 	runewidth "github.com/mattn/go-runewidth"
 	"github.com/micro-editor/micro/v2/internal/buffer"
 	"github.com/micro-editor/micro/v2/internal/config"
-	ulua "github.com/micro-editor/micro/v2/internal/lua"
 	"github.com/micro-editor/micro/v2/internal/screen"
 	"github.com/micro-editor/micro/v2/internal/util"
-	lua "github.com/yuin/gopher-lua"
 )
 
 // StatusLine represents the information line at the bottom
@@ -59,33 +55,6 @@ var statusInfo = map[string]func(*buffer.Buffer) string{
 	"percentage": func(b *buffer.Buffer) string {
 		return strconv.Itoa((b.GetActiveCursor().Y + 1) * 100 / b.LinesNum())
 	},
-}
-
-func SetStatusInfoFnLua(fn string) {
-	luaFn := strings.Split(fn, ".")
-	if len(luaFn) <= 1 {
-		return
-	}
-	plName, plFn := luaFn[0], luaFn[1]
-	pl := config.FindPlugin(plName)
-	if pl == nil {
-		return
-	}
-	statusInfo[fn] = func(b *buffer.Buffer) string {
-		if pl == nil || !pl.IsLoaded() {
-			return ""
-		}
-		val, err := pl.Call(plFn, luar.New(ulua.L, b))
-		if err == nil {
-			if v, ok := val.(lua.LString); !ok {
-				screen.TermMessage(plFn, "should return a string")
-				return ""
-			} else {
-				return string(v)
-			}
-		}
-		return ""
-	}
 }
 
 // NewStatusLine returns a statusline bound to a window

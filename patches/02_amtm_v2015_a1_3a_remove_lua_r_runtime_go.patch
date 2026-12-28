@@ -1,0 +1,13 @@
+diff --git a/runtime/runtime.go b/runtime/runtime.go
+index fe6f914..f435602 100644
+--- a/runtime/runtime.go
++++ b/runtime/runtime.go
+@@ -8,7 +8,7 @@ import (
+ 
+ //go:generate go run syntax/make_headers.go syntax
+ 
+-//go:embed colorschemes help plugins syntax
++//go:embed colorschemes help syntax
+ var runtime embed.FS
+ 
+ func fixPath(name string) string {

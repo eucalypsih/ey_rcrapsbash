@@ -18,7 +18,6 @@ require (
 	github.com/zyedidia/glob v0.0.0-20170209203856-dd4023a66dc3
 	golang.org/x/text v0.4.0
 	gopkg.in/yaml.v2 v2.2.8
-	layeh.com/gopher-luar v1.0.11
 )
 
 require (

@@ -4,16 +4,13 @@ import (
 	"strings"
 	"time"
 
-	luar "layeh.com/gopher-luar"
 
 	"github.com/micro-editor/micro/v2/internal/buffer"
 	"github.com/micro-editor/micro/v2/internal/config"
 	"github.com/micro-editor/micro/v2/internal/display"
-	ulua "github.com/micro-editor/micro/v2/internal/lua"
 	"github.com/micro-editor/micro/v2/internal/screen"
 	"github.com/micro-editor/micro/v2/internal/util"
 	"github.com/micro-editor/tcell/v2"
-	lua "github.com/yuin/gopher-lua"
 )
 
 type BufAction any
@@ -48,44 +45,7 @@ func init() {
 // LuaAction makes an action from a lua function. It returns either a BufKeyAction
 // or a BufMouseAction depending on the event type.
 func LuaAction(fn string, k Event) BufAction {
-	luaFn := strings.Split(fn, ".")
-	if len(luaFn) <= 1 {
-		return nil
-	}
-	plName, plFn := luaFn[0], luaFn[1]
-	pl := config.FindPlugin(plName)
-	if pl == nil {
-		return nil
-	}
-
-	var action BufAction
-	switch k.(type) {
-	case KeyEvent, KeySequenceEvent, RawEvent:
-		action = BufKeyAction(func(h *BufPane) bool {
-			val, err := pl.Call(plFn, luar.New(ulua.L, h))
-			if err != nil {
-				screen.TermMessage(err)
-			}
-			if v, ok := val.(lua.LBool); !ok {
-				return false
-			} else {
-				return bool(v)
-			}
-		})
-	case MouseEvent:
-		action = BufMouseAction(func(h *BufPane, te *tcell.EventMouse) bool {
-			val, err := pl.Call(plFn, luar.New(ulua.L, h), luar.New(ulua.L, te))
-			if err != nil {
-				screen.TermMessage(err)
-			}
-			if v, ok := val.(lua.LBool); !ok {
-				return false
-			} else {
-				return bool(v)
-			}
-		})
-	}
-	return action
+	return nil
 }
 
 // BufMapEvent maps an event to an action
@@ -120,21 +80,6 @@ func BufMapEvent(k Event, action string) {
 			a = strings.SplitN(a, ":", 2)[1]
 			afn = CommandEditAction(a)
 			names = append(names, "")
-		} else if strings.HasPrefix(a, "lua:") {
-			a = strings.SplitN(a, ":", 2)[1]
-			afn = LuaAction(a, k)
-			if afn == nil {
-				screen.TermMessage("Lua Error:", a, "does not exist")
-				continue
-			}
-			split := strings.SplitN(a, ".", 2)
-			if len(split) > 1 {
-				a = strings.Title(split[0]) + strings.Title(split[1])
-			} else {
-				a = strings.Title(a)
-			}
-
-			names = append(names, a)
 		} else if f, ok := BufKeyActions[a]; ok {
 			afn = f
 			names = append(names, a)
@@ -290,10 +235,6 @@ func (h *BufPane) finishInitialize() {
 	h.initialRelocate()
 	h.initialized = true
 
-	err := config.RunPluginFn("onBufPaneOpen", luar.New(ulua.L, h))
-	if err != nil {
-		screen.TermMessage(err)
-	}
 }
 
 // Resize resizes the pane
@@ -325,16 +266,7 @@ func (h *BufPane) ResizePane(size int) {
 // The bufpane is passed as the first argument to the callbacks,
 // optional args are passed as the next arguments.
 func (h *BufPane) PluginCB(cb string, args ...any) bool {
-	largs := []lua.LValue{luar.New(ulua.L, h)}
-	for _, a := range args {
-		largs = append(largs, luar.New(ulua.L, a))
-	}
-
-	b, err := config.RunPluginFnBool(h.Buf.Settings, cb, largs...)
-	if err != nil {
-		screen.TermMessage(err)
-	}
-	return b
+	return true
 }
 
 func (h *BufPane) resetMouse() {
@@ -712,10 +644,6 @@ func (h *BufPane) SetActive(b bool) {
 			InfoBar.ClearGutter()
 		}
 
-		err := config.RunPluginFn("onSetActive", luar.New(ulua.L, h))
-		if err != nil {
-			screen.TermMessage(err)
-		}
 	}
 }
 

@@ -1,0 +1,27 @@
+diff --git a/internal/buffer/buffer.go b/internal/buffer/buffer.go
+index f033ca2..6ac7c26 100644
+--- a/internal/buffer/buffer.go
++++ b/internal/buffer/buffer.go
+@@ -15,10 +15,8 @@ import (
+ 	"sync"
+ 	"time"
+ 
+-	luar "layeh.com/gopher-luar"
+ 
+ 	"github.com/micro-editor/micro/v2/internal/config"
+-	ulua "github.com/micro-editor/micro/v2/internal/lua"
+ 	"github.com/micro-editor/micro/v2/internal/screen"
+ 	"github.com/micro-editor/micro/v2/internal/util"
+ 	"github.com/micro-editor/micro/v2/pkg/highlight"
+@@ -490,11 +488,6 @@ func NewBuffer(r io.Reader, size int64, path string, btype BufType, cmd Command)
+ 		}
+ 	}
+ 
+-	err := config.RunPluginFn("onBufferOpen", luar.New(ulua.L, b))
+-	if err != nil {
+-		screen.TermMessage(err)
+-	}
+-
+ 	OpenBuffers = append(OpenBuffers, b)
+ 
+ 	return b

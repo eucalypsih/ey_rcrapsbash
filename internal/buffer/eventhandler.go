@@ -4,12 +4,9 @@ import (
 	"bytes"
 	"time"
 
-	"github.com/micro-editor/micro/v2/internal/config"
-	ulua "github.com/micro-editor/micro/v2/internal/lua"
-	"github.com/micro-editor/micro/v2/internal/screen"
 	"github.com/micro-editor/micro/v2/internal/util"
+
 	dmp "github.com/sergi/go-diff/diffmatchpatch"
-	luar "layeh.com/gopher-luar"
 )
 
 const (
@@ -242,15 +239,6 @@ func (eh *EventHandler) Execute(t *TextEvent) {
 		eh.RedoStack = new(TEStack)
 	}
 	eh.UndoStack.Push(t)
-
-	b, err := config.RunPluginFnBool(nil, "onBeforeTextEvent", luar.New(ulua.L, eh.buf), luar.New(ulua.L, t))
-	if err != nil {
-		screen.TermMessage(err)
-	}
-
-	if !b {
-		return
-	}
 
 	ExecuteTextEvent(t, eh.buf)
 }

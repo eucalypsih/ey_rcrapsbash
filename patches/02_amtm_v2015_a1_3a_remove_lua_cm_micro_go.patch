@@ -1,0 +1,25 @@
+diff --git a/cmd/micro/micro.go b/cmd/micro/micro.go
+index e0c409e..e78030e 100644
+--- a/cmd/micro/micro.go
++++ b/cmd/micro/micro.go
+@@ -26,7 +26,6 @@ import (
+ 	"github.com/micro-editor/micro/v2/internal/shell"
+ 	"github.com/micro-editor/micro/v2/internal/util"
+ 	"github.com/micro-editor/tcell/v2"
+-	lua "github.com/yuin/gopher-lua"
+ )
+ 
+ // multiStringFlag is a flag.Value that accumulates multiple values.
+@@ -392,11 +391,7 @@ func main() {
+ 
+ 	defer func() {
+ 		if err := recover(); err != nil {
+-			if e, ok := err.(*lua.ApiError); ok {
+-				fmt.Println("Lua API error:", e)
+-			} else {
+-				fmt.Println("Micro encountered an error:", errors.Wrap(err, 2).ErrorStack(), "\nIf you can reproduce this error, please report it at https://github.com/micro-editor/micro/issues")
+-			}
++			fmt.Println("Micro encountered an error:", errors.Wrap(err, 2).ErrorStack(), "\nIf you can reproduce this error, please report it at https://github.com/micro-editor/micro/issues")
+ 			// immediately backup all buffers with unsaved changes
+ 			for _, b := range buffer.OpenBuffers {
+ 				if b.Modified() {

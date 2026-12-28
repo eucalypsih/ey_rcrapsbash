@@ -18,3 +18,5 @@ tools/build-date
 tools/info-plist
 tools/vscode-tests/
 *.hdr
+export_patches.sh
+patches/
