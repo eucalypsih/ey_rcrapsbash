@@ -217,6 +217,52 @@ git -C $HOME/ey_rcrapsbash commit -C a9e1c3886f001bfbbdfa8bb4f8cbde593f829e8d
 
 ```
 
+---
+
+
+
+---
+
+
+
+---
+
+Perbedaan utama dari opsi lokasi konfigurasi `git config` tersebut adalah cakupan (scope) berlakunya pengaturan serta lokasi penyimpanan berkasnya—mulai dari level satu komputer penuh hingga hanya satu objek blob atau satu folder worktree.
+
+### Perbandingan Lengkap Lokasi Konfigurasi Git
+
+| Opsi Flag | Cakupan (Scope) | Lokasi File Konfigurasi | Kapan Digunakan? |
+| :--- | :--- | :--- | :--- |
+| `--system` | Seluruh sistem / semua user di perangkat | `/etc/gitconfig` (atau `$PREFIX/etc/gitconfig` di Termux) | Aturan standar bawaan untuk semua pengguna di satu mesin. |
+| `--global` | Satu user aktif di semua repositori | `~/.gitconfig` atau `~/.config/git/config` | Identitas utama (`user.name`, `user.email`, `signingkey`) yang dipakai di semua proyek Anda. |
+| `--local` *(default)* | Satu repositori beserta seluruh worktree-nya | `.git/config` (di dalam `$rp_base/.git/config`) | Pengaturan spesifik satu repo (misal `core.sshCommand` khusus owner tertentu). |
+| `--worktree` | Hanya satu folder worktree terpisah | `.git/worktrees/<nama>/config.worktree` | Membedakan aturan di tiap folder worktree (misal branch `main` pakai `sparseCheckout=true`, sedangkan worktree `micro` penuh). Wajib aktifkan `extensions.worktreeConfig=true` terlebih dahulu. |
+| `-f` / `--file <file>` | Berkas bebas yang ditunjuk manual | Jalur file apa pun (misal `.gitmodules`) | Membaca/menulis konfigurasi pada file khusus tanpa menyentuh config Git utama. |
+| `--blob <blob-id>` | Hanya baca (*read-only*) dari objek Git | Objek blob di dalam database `.git/objects` | Mengintip isi konfigurasi (seperti `.gitmodules` dari commit/branch lain) secara 0-byte tanpa checkout ke disk. |
+
+### Urutan Prioritas (Siapa Menimpa Siapa?)
+
+Jika pengaturan yang sama ditulis di beberapa tempat sekaligus, Git membaca dari bawah ke atas (yang paling spesifik menang):
+
+1. `--worktree` *(Paling tinggi / menang mutlak)*
+2. `--local`
+3. `--global`
+4. `--system` *(Paling rendah / default)*
+
+### Relevansi dengan Skrip `main.sh` Anda
+
+* Di `main.sh`, saat Anda mengonfigurasi `core.sparseCheckout true` pada `$rp` yang merupakan folder worktree terpisah (`ey_rcrapsbash__micro-...`), tanpa `--worktree` pengaturan tersebut akan masuk ke `--local` (`.git/config` milik `$rp_base`) sehingga ikut memengaruhi folder `main` dan semua worktree lainnya.
+* Dengan mengaktifkan `git config extensions.worktreeConfig true` sekali di `$rp_base`, Anda bisa memakai `git -C "$rp" config --worktree ...` agar pengaturan *sparse-checkout* tiap branch/worktree benar-benar terisolasi satu sama lain.
+
+Apakah Anda ingin menerapkan `--worktree` pada konfigurasi *sparse-checkout* di `main.sh` agar pengaturan antar-branch/worktree tidak saling menimpa?
+
+
+
+
+
+
+
+
 
 
 
