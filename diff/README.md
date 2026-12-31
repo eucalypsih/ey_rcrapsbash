@@ -71,6 +71,72 @@ Jika Anda menggunakan Linux Desktop dan lebih suka tampilan visual yang bisa dik
 
 Apakah Anda sedang membandingkan **jenis file tertentu** (seperti kode program, log, atau file biner) atau membutuhkan **opsi khusus** (seperti menyimpan hasil perbandingan ke file baru)? Beri tahu saya agar saya bisa memberikan perintah yang paling tepat.
 
+---
+
+qs: 
+apakah bisa perintah git diff menghasilkan 4 sampai 6 baris sekitarnya
+
+---
+
+as: 
+**Bisa — gunakan opsi `-U<angka>` atau `--unified=<angka>` pada perintah `git diff`.**
+
+Secara bawaan (*default*), Git hanya menampilkan **3 baris** konteks di atas dan di bawah setiap perubahan (`-U3`). Anda bisa mengubah jumlah baris konteks tersebut sesuai kebutuhan:
+
+### Contoh Penggunaan
+
+* **Untuk menampilkan 4 baris sekitarnya:**
+
+```bash
+git diff -U4
+```
+
+* **Untuk menampilkan 5 baris sekitarnya:**
+
+```bash
+git diff -U5
+```
+
+* **Untuk menampilkan 6 baris sekitarnya:**
+
+```bash
+git diff -U6
+```
+
+*(Bisa juga ditulis lengkap sebagai `git diff --unified=6`).*
+
+### Membuat Patch dengan Konteks Lebih Banyak (Lebih Aman Saat `git apply`)
+
+Jika Anda sedang membuat file `.patch` agar tidak mudah gagal/konflik saat diterapkan (`git apply`), tambahkan flag `-U5` atau `-U6` saat mengekspor patch:
+
+```bash
+git diff -U6 > nama_perubahan.patch
+```
+
+### Mengubah Default Secara Permanen (Opsional)
+
+Jika ingin `git diff` selalu menampilkan 5 baris konteks tanpa harus mengetik `-U5` setiap kali:
+
+```bash
+git config --global diff.context 5
+```
+
+*(Ganti `--global` menjadi `--local` jika hanya ingin berlaku di satu repositori saja).*
+
+Apakah Anda ingin menerapkan opsi `-U5` atau `-U6` ini pada fitur pratinjau diff di dalam `main.sh` juga?
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
