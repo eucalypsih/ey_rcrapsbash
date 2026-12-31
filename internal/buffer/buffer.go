@@ -478,10 +478,7 @@ func NewBuffer(r io.Reader, size int64, path string, btype BufType, cmd Command)
 	}
 
 	if !b.Settings["fastdirty"].(bool) && !found {
-		if size > LargeFileThreshold {
-			// If the file is larger than LargeFileThreshold fastdirty needs to be on
-			b.Settings["fastdirty"] = true
-		} else if !hasBackup {
+		if !hasBackup {
 			// since applying a backup does not save the applied backup to disk, we should
 			// not calculate the original hash based on the backup data
 			b.calcHash(&b.origHash)
@@ -617,11 +614,7 @@ func (b *Buffer) ReOpen() error {
 
 	err = b.UpdateModTime()
 	if !b.Settings["fastdirty"].(bool) {
-		if len(data) > LargeFileThreshold {
-			b.Settings["fastdirty"] = true
-		} else {
-			b.calcHash(&b.origHash)
-		}
+		b.calcHash(&b.origHash)
 	}
 	b.isModified = false
 	b.RelocateCursors()

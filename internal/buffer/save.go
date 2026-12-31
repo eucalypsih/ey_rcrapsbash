@@ -22,7 +22,7 @@ import (
 
 // LargeFileThreshold is the number of bytes when fastdirty is forced
 // because hashing is too slow
-const LargeFileThreshold = 50000
+const LargeFileThreshold = 5000000
 
 type wrappedFile struct {
 	writeCloser io.WriteCloser
